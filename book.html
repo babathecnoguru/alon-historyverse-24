@@ -1,1798 +1,861 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#05080f">
+<meta name="description" content="ALON HISTORYVERSE 24 Book Manager">
+<title>Book Manager • ALON HISTORYVERSE 24</title>
+<link rel="stylesheet" href="../css/style.css">
 
-    <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>Books • ALON HISTORYVERSE 24</title>
-
-    <meta
-        name="description"
-        content="Create, read, edit, save and manage books in ALON HISTORYVERSE 24."
-    >
-
-    <link rel="stylesheet" href="../css/style.css">
-
-    <style>
-
-        .book-page {
-            max-width: 1200px;
-            margin: auto;
-            padding: 20px;
-        }
-
-        .book-header {
-            text-align: center;
-            margin-bottom: 25px;
-        }
-
-        .book-header h1 {
-            margin-bottom: 8px;
-        }
-
-        .book-header p {
-            opacity: .85;
-        }
-
-        .book-panel {
-            border: 1px solid rgba(215,179,90,.35);
-            border-radius: 16px;
-            padding: 20px;
-            margin-bottom: 25px;
-            background: rgba(255,255,255,.025);
-        }
-
-        .book-panel h2 {
-            margin-top: 0;
-        }
-
-        .book-form {
-            display: grid;
-            gap: 14px;
-        }
-
-        .book-row {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0,1fr));
-            gap: 14px;
-        }
-
-        .book-field {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .book-field label {
-            font-weight: 600;
-        }
-
-        .book-field input,
-        .book-field select,
-        .book-field textarea {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 12px;
-            border-radius: 10px;
-            border: 1px solid rgba(215,179,90,.35);
-            background: rgba(0,0,0,.25);
-            color: inherit;
-            font: inherit;
-        }
-
-        .book-field textarea {
-            min-height: 160px;
-            resize: vertical;
-        }
-
-        .book-field textarea.book-description {
-            min-height: 120px;
-        }
-
-        .country-box {
-            display: grid;
-            grid-template-columns: 90px 1fr;
-            gap: 10px;
-        }
-
-        .country-preview {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 10px;
-            border: 1px solid rgba(215,179,90,.3);
-            border-radius: 10px;
-        }
-
-        .country-flag {
-            font-size: 28px;
-        }
-
-        .media-preview {
-            display: none;
-            margin-top: 10px;
-        }
-
-        .media-preview img,
-        .media-preview video {
-            max-width: 100%;
-            max-height: 300px;
-            border-radius: 12px;
-        }
-
-        .book-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 5px;
-        }
-
-        .book-btn {
-            border: 1px solid rgba(215,179,90,.5);
-            border-radius: 10px;
-            padding: 11px 18px;
-            cursor: pointer;
-            background: rgba(215,179,90,.1);
-            color: inherit;
-            font: inherit;
-        }
-
-        .book-btn:hover {
-            background: rgba(215,179,90,.2);
-        }
-
-        .book-btn.delete {
-            border-color: #a44;
-        }
-
-        .book-btn.secondary {
-            opacity: .85;
-        }
-
-        .book-message {
-            margin-top: 12px;
-            min-height: 20px;
-        }
-
-        .book-search {
-            margin-bottom: 20px;
-        }
-
-        .book-search input {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 14px;
-            border-radius: 12px;
-            border: 1px solid rgba(215,179,90,.35);
-            background: rgba(0,0,0,.25);
-            color: inherit;
-            font: inherit;
-        }
-
-        .books-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit,minmax(280px,1fr));
-            gap: 18px;
-        }
-
-        .book-card {
-            border: 1px solid rgba(215,179,90,.3);
-            border-radius: 15px;
-            padding: 16px;
-            background: rgba(255,255,255,.025);
-        }
-
-        .book-card-image {
-            width: 100%;
-            max-height: 220px;
-            object-fit: cover;
-            border-radius: 10px;
-            margin-bottom: 12px;
-        }
-
-        .book-card h3 {
-            margin: 5px 0;
-        }
-
-        .book-meta {
-            font-size: .9rem;
-            opacity: .8;
-            margin: 5px 0;
-        }
-
-        .book-content-preview {
-            margin-top: 12px;
-            white-space: pre-wrap;
-            line-height: 1.6;
-            max-height: 180px;
-            overflow: hidden;
-        }
-
-        .book-card-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 14px;
-        }
-
-        .empty-books {
-            text-align: center;
-            padding: 25px;
-            opacity: .7;
-        }
-
-        .location-status {
-            padding: 10px;
-            border-radius: 10px;
-            border: 1px solid rgba(215,179,90,.25);
-        }
-
-        @media (max-width: 700px) {
-
-            .book-page {
-                padding: 12px;
-            }
-
-            .book-row {
-                grid-template-columns: 1fr;
-            }
-
-            .country-box {
-                grid-template-columns: 1fr;
-            }
-
-            .book-actions,
-            .book-card-actions {
-                flex-direction: column;
-            }
-
-            .book-btn {
-                width: 100%;
-            }
-
-        }
-
-    </style>
-
+<style>
+:root {
+    --gold:#d7b35a;
+    --gold-light:#f0d27a;
+    --bg:#05080f;
+    --panel:#0c111b;
+    --text:#eeeeee;
+    --muted:#9fa7b5;
+    --border:rgba(215,179,90,.28);
+}
+* {box-sizing:border-box}
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Arial,sans-serif;
+}
+.manager {
+    max-width:1100px;
+    margin:auto;
+    padding:18px 12px 50px;
+}
+.topbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    padding:16px;
+    border:1px solid var(--border);
+    border-radius:15px;
+    background:var(--panel);
+    margin-bottom:18px;
+}
+.brand {
+    color:var(--gold-light);
+    font-weight:bold;
+}
+button,a {
+    cursor:pointer;
+}
+.btn {
+    border:1px solid var(--border);
+    background:rgba(255,255,255,.04);
+    color:var(--text);
+    border-radius:9px;
+    padding:10px 14px;
+    font-weight:bold;
+    text-decoration:none;
+}
+.btn.primary {
+    background:var(--gold);
+    color:#05080f;
+    border-color:var(--gold);
+}
+.btn.danger {
+    border-color:#a94b4b;
+    color:#ffaaaa;
+}
+.panel {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:20px;
+    margin-bottom:18px;
+}
+h1,h2,h3 {color:var(--gold-light)}
+h1 {font-size:27px;margin:0 0 8px}
+h2 {font-size:20px}
+.muted {color:var(--muted);line-height:1.6}
+.grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px;
+}
+.field {
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    margin-bottom:14px;
+}
+.field.full {grid-column:1/-1}
+label {font-size:13px;color:var(--gold-light);font-weight:bold}
+input,select,textarea {
+    width:100%;
+    padding:12px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    background:#080d16;
+    color:var(--text);
+    outline:none;
+    font:inherit;
+}
+textarea {
+    min-height:115px;
+    resize:vertical;
+    line-height:1.6;
+}
+input:focus,select:focus,textarea:focus {
+    border-color:var(--gold);
+}
+.actions {
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:14px;
+}
+.chapter {
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px;
+    margin:12px 0;
+    background:rgba(255,255,255,.02);
+}
+.chapter-head {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+}
+.chapter h3 {margin:0}
+.book-list {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+}
+.book-card {
+    border:1px solid var(--border);
+    border-radius:13px;
+    padding:15px;
+    background:rgba(255,255,255,.025);
+    min-width:0;
+}
+.book-card h3 {margin:0 0 8px;overflow-wrap:anywhere}
+.book-meta {font-size:12px;color:var(--muted);line-height:1.7}
+.book-card p {line-height:1.5;overflow-wrap:anywhere}
+.preview-media {
+    max-width:100%;
+    max-height:220px;
+    display:block;
+    margin-top:10px;
+    border-radius:10px;
+}
+.notice {
+    display:none;
+    padding:12px;
+    margin-bottom:14px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    line-height:1.5;
+}
+.notice.show {display:block}
+.section-title {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+}
+.count {
+    color:var(--gold-light);
+    font-size:13px;
+}
+.empty {
+    padding:20px;
+    border:1px dashed var(--border);
+    border-radius:12px;
+    text-align:center;
+    color:var(--muted);
+}
+.footer {
+    text-align:center;
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.8;
+    padding:20px 5px;
+}
+@media(max-width:650px) {
+    .grid,.book-list {grid-template-columns:1fr}
+    .panel {padding:15px}
+    h1 {font-size:23px}
+}
+</style>
 </head>
 
-
 <body>
+<main class="manager">
 
-<main class="book-page">
+<header class="topbar">
+    <div class="brand">📚 ALON HISTORYVERSE 24</div>
+    <div class="actions">
+        <a class="btn" href="library.html">Library</a>
+        <a class="btn" href="department.html">Departments</a>
+        <a class="btn" href="../index.html">Home</a>
+    </div>
+</header>
 
-    <!-- =====================================================
-         HEADER
-    ====================================================== -->
+<section class="panel">
+    <h1>Book Manager</h1>
+    <p class="muted">
+        Create and manage educational books, subjects,
+        topics and chapters in ALON HISTORYVERSE 24.
+    </p>
+    <div id="notice" class="notice" role="status"></div>
+</section>
 
-    <header class="book-header">
+<section class="panel" id="editorPanel">
+    <div class="section-title">
+        <h2 id="formHeading">➕ Create New Book</h2>
+        <span class="count" id="editStatus">New Book</span>
+    </div>
 
-        <a href="../index.html" class="back-link">
-            ← Back to ALON HISTORYVERSE 24
-        </a>
+    <form id="bookForm">
+        <div class="grid">
 
-        <h1>
-            📚 Books
-            <br>
-            पुस्तकें
-        </h1>
-
-        <p>
-            Create • Read • Edit • Save • Delete
-            <br>
-            पुस्तक बनाएं • लिखें • संपादित करें • सेव करें
-        </p>
-
-    </header>
-
-
-    <!-- =====================================================
-         BOOK CREATOR
-    ====================================================== -->
-
-    <section class="book-panel">
-
-        <h2>
-            ✍️ Create / Edit Book
-            <br>
-            पुस्तक बनाएं / संपादित करें
-        </h2>
-
-        <form
-            id="book-form"
-            class="book-form"
-        >
-
-            <input
-                type="hidden"
-                id="book-id"
-            >
-
-
-            <!-- USER INFORMATION -->
-
-            <div class="book-row">
-
-                <div class="book-field">
-
-                    <label for="book-mobile">
-                        📱 Mobile Number
-                        / मोबाइल नंबर
-                    </label>
-
-                    <input
-                        type="tel"
-                        id="book-mobile"
-                        placeholder="Mobile number"
-                        autocomplete="tel"
-                    >
-
-                </div>
-
-
-                <div class="book-field">
-
-                    <label for="book-email">
-                        📧 Email
-                        / ईमेल
-                    </label>
-
-                    <input
-                        type="email"
-                        id="book-email"
-                        placeholder="Email address"
-                        autocomplete="email"
-                    >
-
-                </div>
-
+            <div class="field">
+                <label for="bookTitle">Book Title *</label>
+                <input id="bookTitle" maxlength="180" required
+                    placeholder="Enter book title">
             </div>
 
-
-            <div class="book-row">
-
-                <div class="book-field">
-
-                    <label for="book-password">
-                        🔐 Password
-                        / पासवर्ड
-                    </label>
-
-                    <input
-                        type="password"
-                        id="book-password"
-                        placeholder="Password"
-                        autocomplete="new-password"
-                    >
-
-                </div>
-
-
-                <div class="book-field">
-
-                    <label for="book-country">
-                        🌍 Country
-                        / देश
-                    </label>
-
-                    <select id="book-country">
-                        <option value="">
-                            Select Country / देश चुनें
-                        </option>
-                    </select>
-
-                </div>
-
+            <div class="field">
+                <label for="bookAuthor">Author</label>
+                <input id="bookAuthor" maxlength="120"
+                    placeholder="Author name">
             </div>
 
-
-            <!-- COUNTRY INFORMATION -->
-
-            <div
-                id="country-preview"
-                class="country-preview"
-            >
-
-                <span
-                    id="country-flag"
-                    class="country-flag"
-                >
-                    🌍
-                </span>
-
-                <div>
-
-                    <strong id="country-name">
-                        Country
-                    </strong>
-
-                    <div id="country-code">
-                        Calling Code: —
-                    </div>
-
-                </div>
-
+            <div class="field">
+                <label for="bookDepartment">Department *</label>
+                <select id="bookDepartment" required>
+                    <option value="">Select Department</option>
+                    <option>Education</option>
+                    <option>History & Civilizations</option>
+                    <option>Countries & World</option>
+                    <option>Culture & Heritage</option>
+                    <option>Mathematics</option>
+                    <option>Computer & Technology</option>
+                    <option>Jobs & Careers</option>
+                    <option>Trees & Nature</option>
+                    <option>Historical Timeline</option>
+                    <option>Science</option>
+                    <option>Other</option>
+                </select>
             </div>
 
-
-            <!-- LIVE LOCATION -->
-
-            <div class="book-field">
-
-                <label>
-                    📍 Live Location
-                    / लाइव लोकेशन
-                </label>
-
-                <button
-                    type="button"
-                    class="book-btn"
-                    id="get-location"
-                >
-                    📍 Get Live Location
-                    / लाइव लोकेशन प्राप्त करें
-                </button>
-
-                <div
-                    id="location-status"
-                    class="location-status"
-                >
-                    Location not selected
-                    / लोकेशन चयनित नहीं है
-                </div>
-
-                <input
-                    type="hidden"
-                    id="book-latitude"
-                >
-
-                <input
-                    type="hidden"
-                    id="book-longitude"
-                >
-
+            <div class="field">
+                <label for="bookSubject">Subject *</label>
+                <input id="bookSubject" maxlength="120" required
+                    placeholder="Example: Science">
             </div>
 
-
-            <!-- BOOK NAME -->
-
-            <div class="book-field">
-
-                <label for="book-name">
-                    📖 Book Name
-                    / पुस्तक का नाम
-                </label>
-
-                <input
-                    type="text"
-                    id="book-name"
-                    placeholder="Enter book name / पुस्तक का नाम लिखें"
-                    required
-                >
-
+            <div class="field">
+                <label for="bookTopic">Topic</label>
+                <input id="bookTopic" maxlength="120"
+                    placeholder="Example: Physics">
             </div>
 
-
-            <!-- SUBJECT -->
-
-            <div class="book-field">
-
-                <label for="book-subject">
-                    📚 Book Subject
-                    / पुस्तक विषय
-                </label>
-
-                <input
-                    type="text"
-                    id="book-subject"
-                    placeholder="History, Mathematics, Computer..."
-                    required
-                >
-
+            <div class="field">
+                <label for="bookLevel">Learning Level</label>
+                <select id="bookLevel">
+                    <option>Beginner</option>
+                    <option>Intermediate</option>
+                    <option>Advanced</option>
+                    <option>All Levels</option>
+                </select>
             </div>
 
-
-            <!-- IMAGE -->
-
-            <div class="book-field">
-
-                <label for="book-image">
-                    🖼️ Book Image
-                    / पुस्तक की तस्वीर
-                </label>
-
-                <input
-                    type="file"
-                    id="book-image"
-                    accept="image/*"
-                >
-
-                <div
-                    id="image-preview"
-                    class="media-preview"
-                >
-
-                    <img
-                        id="book-image-preview"
-                        alt="Book preview"
-                    >
-
-                </div>
-
+            <div class="field full">
+                <label for="bookDescription">Book Description</label>
+                <textarea id="bookDescription" maxlength="3000"
+                    placeholder="Describe this book"></textarea>
             </div>
 
-
-            <!-- VIDEO -->
-
-            <div class="book-field">
-
-                <label for="book-video">
-                    🎥 Book Video
-                    / पुस्तक वीडियो
-                </label>
-
-                <input
-                    type="file"
-                    id="book-video"
-                    accept="video/*"
-                >
-
-                <div
-                    id="video-preview"
-                    class="media-preview"
-                >
-
-                    <video
-                        id="book-video-preview"
-                        controls
-                    ></video>
-
-                </div>
-
+            <div class="field">
+                <label for="bookImage">Book Image</label>
+                <input type="file" id="bookImage"
+                    accept="image/jpeg,image/png,image/webp">
+                <small class="muted">Maximum 1 MB for this local version.</small>
+                <img id="imagePreview" class="preview-media"
+                    alt="Book image preview" hidden>
             </div>
 
-
-            <!-- BOOK CONTENT -->
-
-            <div class="book-field">
-
-                <label for="book-content">
-                    ✍️ Write Book
-                    / पुस्तक लिखें
-                </label>
-
-                <textarea
-                    id="book-content"
-                    placeholder="Write the complete book content here...
-
-यहां पूरी पुस्तक की सामग्री लिखें..."
-                ></textarea>
-
+            <div class="field">
+                <label for="bookVideo">Book Video</label>
+                <input type="file" id="bookVideo"
+                    accept="video/mp4,video/webm">
+                <small class="muted">Maximum 3 MB for this local version.</small>
+                <video id="videoPreview" class="preview-media"
+                    controls hidden></video>
             </div>
-
-
-            <!-- DESCRIPTION -->
-
-            <div class="book-field">
-
-                <label for="book-description">
-                    📝 Description
-                    / विवरण
-                </label>
-
-                <textarea
-                    id="book-description"
-                    class="book-description"
-                    placeholder="Write book description...
-
-पुस्तक का विवरण लिखें..."
-                ></textarea>
-
-            </div>
-
-
-            <!-- ACTIONS -->
-
-            <div class="book-actions">
-
-                <button
-                    type="submit"
-                    class="book-btn"
-                >
-                    💾 Save Book
-                    / पुस्तक सेव करें
-                </button>
-
-                <button
-                    type="button"
-                    id="clear-book"
-                    class="book-btn secondary"
-                >
-                    🧹 Clear
-                    / साफ करें
-                </button>
-
-            </div>
-
-
-            <div
-                id="book-message"
-                class="book-message"
-            ></div>
-
-        </form>
-
-    </section>
-
-
-    <!-- =====================================================
-         SAVED BOOKS
-    ====================================================== -->
-
-    <section class="book-panel">
-
-        <h2>
-            📚 Saved Books
-            <br>
-            सेव की गई पुस्तकें
-        </h2>
-
-
-        <div class="book-search">
-
-            <input
-                type="search"
-                id="book-search"
-                placeholder="Search book name, subject, content...
-पुस्तक का नाम, विषय या सामग्री खोजें..."
-            >
 
         </div>
 
-
-        <div
-            id="books-list"
-            class="books-grid"
-        ></div>
-
-    </section>
-
-
-    <!-- =====================================================
-         NAVIGATION
-    ====================================================== -->
-
-    <section class="book-panel">
-
-        <h2>
-            Library Navigation
-            <br>
-            लाइब्रेरी नेविगेशन
-        </h2>
-
-        <div class="books-grid">
-
-            <a href="library.html" class="book-card">
-                📚 Library
-                <br>
-                लाइब्रेरी
-            </a>
-
-            <a href="department.html" class="book-card">
-                🏛️ Department
-                <br>
-                विभाग
-            </a>
-
-            <a href="subject.html" class="book-card">
-                📖 Subject
-                <br>
-                विषय
-            </a>
-
-            <a href="read.html" class="book-card">
-                📕 Read Book
-                <br>
-                पुस्तक पढ़ें
-            </a>
-
-            <a href="../index.html" class="book-card">
-                🏠 Home
-                <br>
-                मुख्य पृष्ठ
-            </a>
-
+        <div class="section-title">
+            <h2>📖 Book Chapters</h2>
+            <button type="button" class="btn primary"
+                id="addChapterBtn">+ Add Chapter</button>
         </div>
 
-    </section>
-
-
-    <!-- =====================================================
-         FOOTER
-    ====================================================== -->
-
-    <footer>
-
-        <p>
-            © ALON HISTORYVERSE 24
-            • Baba Thecno Guru
+        <p class="muted">
+            Add each chapter separately. Chapter content can contain
+            ordinary text and paragraphs.
         </p>
 
-    </footer>
+        <div id="chaptersContainer"></div>
+
+        <div class="actions">
+            <button class="btn primary" type="submit" id="saveBtn">
+                Save Book
+            </button>
+            <button class="btn" type="button" id="resetBtn">
+                Clear Form
+            </button>
+        </div>
+    </form>
+</section>
+
+<section class="panel">
+    <div class="section-title">
+        <h2>📚 Saved Books</h2>
+        <span class="count" id="bookCount">0 Books</span>
+    </div>
+
+    <div class="field">
+        <label for="bookSearch">Search Books</label>
+        <input id="bookSearch" type="search"
+            placeholder="Search title, subject, topic or author">
+    </div>
+
+    <div id="booksList" class="book-list"></div>
+</section>
+
+<footer class="footer">
+    © 2026 ALON HISTORYVERSE 24
+    <br>
+    Created by Baba Thecno Guru
+    <br>
+    Local Book Manager — API connection will be added in a later phase.
+</footer>
 
 </main>
 
-
-<!-- =========================================================
-     BOOK SYSTEM
-========================================================== -->
-
 <script>
+"use strict";
 
-(function () {
+/* =========================================================
+   ALON HISTORYVERSE 24
+   BOOK MANAGER
+   Local compatibility version
+========================================================= */
 
-    "use strict";
+const STORAGE_KEYS = [
+    "alon_historyverse_24_books",
+    "ALON_HISTORYVERSE_BOOKS"
+];
 
+const MAX_IMAGE_SIZE = 1024 * 1024;
+const MAX_VIDEO_SIZE = 3 * 1024 * 1024;
 
-    const STORAGE_KEY =
-        "alon_historyverse_24_books";
+const $ = id => document.getElementById(id);
 
+let books = [];
+let editingId = null;
+let chapterCounter = 0;
+let imageData = "";
+let videoData = "";
 
-    const form =
-        document.getElementById("book-form");
+function readStorage(key) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(value) ? value : [];
+    } catch (error) {
+        console.warn("Storage read error:", key, error);
+        return [];
+    }
+}
 
-    const bookId =
-        document.getElementById("book-id");
+function createId() {
+    if (crypto && typeof crypto.randomUUID === "function") {
+        return "AH24-" + crypto.randomUUID();
+    }
+    return "AH24-" + Date.now() + "-" +
+        Math.random().toString(36).slice(2, 10);
+}
 
-    const mobile =
-        document.getElementById("book-mobile");
+function createCode() {
+    return "AH24-BOOK-" + Date.now().toString(36).toUpperCase();
+}
 
-    const email =
-        document.getElementById("book-email");
+function showNotice(message, isError = false) {
+    const box = $("notice");
+    box.textContent = message;
+    box.style.borderColor = isError ? "#a94b4b" : "";
+    box.classList.add("show");
+    window.scrollTo({top:0,behavior:"smooth"});
+}
 
-    const password =
-        document.getElementById("book-password");
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[char]);
+}
 
-    const country =
-        document.getElementById("book-country");
+/* Normalize records from the two existing storage keys. */
+function normalizeBook(book) {
+    const id = String(book.id || createId());
+    const code = String(book.code || id);
 
-    const countryFlag =
-        document.getElementById("country-flag");
+    let chapters = Array.isArray(book.chapters)
+        ? book.chapters.map((chapter, index) => ({
+            title: String(chapter.title || `Chapter ${index + 1}`),
+            content: String(chapter.content || "")
+        }))
+        : [];
 
-    const countryName =
-        document.getElementById("country-name");
+    if (!chapters.length && book.content) {
+        chapters = [{
+            title:"Chapter 1",
+            content:String(book.content)
+        }];
+    }
 
-    const countryCode =
-        document.getElementById("country-code");
+    return {
+        ...book,
+        id,
+        code,
+        title:String(book.title || book.name || "Untitled Book"),
+        author:String(book.author || ""),
+        department:String(book.department || book.category || ""),
+        subject:String(book.subject || ""),
+        topic:String(book.topic || ""),
+        level:String(book.level || "Beginner"),
+        description:String(book.description || ""),
+        image:String(book.image || ""),
+        video:String(book.video || ""),
+        chapters
+    };
+}
 
-    const bookName =
-        document.getElementById("book-name");
+function loadBooks() {
+    const primary = readStorage(STORAGE_KEYS[0]);
+    const secondary = readStorage(STORAGE_KEYS[1]);
+    const combined = [...primary];
 
-    const bookSubject =
-        document.getElementById("book-subject");
-
-    const bookContent =
-        document.getElementById("book-content");
-
-    const bookDescription =
-        document.getElementById("book-description");
-
-    const imageInput =
-        document.getElementById("book-image");
-
-    const videoInput =
-        document.getElementById("book-video");
-
-    const imagePreview =
-        document.getElementById("image-preview");
-
-    const imagePreviewImg =
-        document.getElementById("book-image-preview");
-
-    const videoPreview =
-        document.getElementById("video-preview");
-
-    const videoPreviewElement =
-        document.getElementById("book-video-preview");
-
-    const search =
-        document.getElementById("book-search");
-
-    const booksList =
-        document.getElementById("books-list");
-
-    const message =
-        document.getElementById("book-message");
-
-    const locationStatus =
-        document.getElementById("location-status");
-
-    const latitude =
-        document.getElementById("book-latitude");
-
-    const longitude =
-        document.getElementById("book-longitude");
-
-
-    let books = [];
-
-    let currentImage = "";
-
-    let currentVideo = "";
-
-
-    /* =====================================================
-       COUNTRY DATABASE
-    ====================================================== */
-
-    const countries = [
-
-        ["🇮🇳","India","+91"],
-        ["🇺🇸","United States","+1"],
-        ["🇬🇧","United Kingdom","+44"],
-        ["🇨🇦","Canada","+1"],
-        ["🇦🇺","Australia","+61"],
-        ["🇳🇿","New Zealand","+64"],
-        ["🇩🇪","Germany","+49"],
-        ["🇫🇷","France","+33"],
-        ["🇮🇹","Italy","+39"],
-        ["🇪🇸","Spain","+34"],
-        ["🇵🇹","Portugal","+351"],
-        ["🇳🇱","Netherlands","+31"],
-        ["🇧🇪","Belgium","+32"],
-        ["🇨🇭","Switzerland","+41"],
-        ["🇦🇹","Austria","+43"],
-        ["🇸🇪","Sweden","+46"],
-        ["🇳🇴","Norway","+47"],
-        ["🇩🇰","Denmark","+45"],
-        ["🇫🇮","Finland","+358"],
-        ["🇮🇸","Iceland","+354"],
-        ["🇮🇪","Ireland","+353"],
-        ["🇵🇱","Poland","+48"],
-        ["🇨🇿","Czech Republic","+420"],
-        ["🇬🇷","Greece","+30"],
-        ["🇷🇴","Romania","+40"],
-        ["🇭🇺","Hungary","+36"],
-        ["🇺🇦","Ukraine","+380"],
-        ["🇷🇺","Russia","+7"],
-        ["🇹🇷","Turkey","+90"],
-        ["🇮🇱","Israel","+972"],
-        ["🇸🇦","Saudi Arabia","+966"],
-        ["🇦🇪","United Arab Emirates","+971"],
-        ["🇶🇦","Qatar","+974"],
-        ["🇰🇼","Kuwait","+965"],
-        ["🇴🇲","Oman","+968"],
-        ["🇧🇭","Bahrain","+973"],
-        ["🇯🇴","Jordan","+962"],
-        ["🇮🇷","Iran","+98"],
-        ["🇮🇶","Iraq","+964"],
-        ["🇪🇬","Egypt","+20"],
-        ["🇿🇦","South Africa","+27"],
-        ["🇳🇬","Nigeria","+234"],
-        ["🇰🇪","Kenya","+254"],
-        ["🇪🇹","Ethiopia","+251"],
-        ["🇬🇭","Ghana","+233"],
-        ["🇲🇦","Morocco","+212"],
-        ["🇩🇿","Algeria","+213"],
-        ["🇹🇳","Tunisia","+216"],
-        ["🇧🇷","Brazil","+55"],
-        ["🇦🇷","Argentina","+54"],
-        ["🇨🇱","Chile","+56"],
-        ["🇨🇴","Colombia","+57"],
-        ["🇵🇪","Peru","+51"],
-        ["🇲🇽","Mexico","+52"],
-        ["🇨🇺","Cuba","+53"],
-        ["🇯🇵","Japan","+81"],
-        ["🇨🇳","China","+86"],
-        ["🇰🇷","South Korea","+82"],
-        ["🇹🇭","Thailand","+66"],
-        ["🇻🇳","Vietnam","+84"],
-        ["🇲🇾","Malaysia","+60"],
-        ["🇸🇬","Singapore","+65"],
-        ["🇮🇩","Indonesia","+62"],
-        ["🇵🇭","Philippines","+63"],
-        ["🇵🇰","Pakistan","+92"],
-        ["🇧🇩","Bangladesh","+880"]
-
-    ];
-
-
-    countries.forEach(function (item) {
-
-        const option =
-            document.createElement("option");
-
-        option.value = item[1];
-
-        option.dataset.flag = item[0];
-
-        option.dataset.code = item[2];
-
-        option.textContent =
-            item[0] + " " +
-            item[1] + " " +
-            item[2];
-
-        country.appendChild(option);
-
+    secondary.forEach(book => {
+        const id = String(book.id || "");
+        if (!combined.some(item => String(item.id || "") === id)) {
+            combined.push(book);
+        }
     });
 
+    books = combined.map(normalizeBook);
+}
 
-    country.addEventListener("change", function () {
+function saveBooks() {
+    try {
+        const serialized = JSON.stringify(books);
+        localStorage.setItem(STORAGE_KEYS[0], serialized);
+        localStorage.setItem(STORAGE_KEYS[1], serialized);
+        return true;
+    } catch (error) {
+        console.error("Book storage failed:", error);
+        showNotice(
+            "Storage limit reached. Large media files may be too big. Remove a large file and try again.",
+            true
+        );
+        return false;
+    }
+}
 
-        const selected =
-            country.options[country.selectedIndex];
+/* Chapters */
+function addChapter(title = "", content = "") {
+    chapterCounter++;
 
-        if (!selected || !selected.value) {
+    const wrapper = document.createElement("section");
+    wrapper.className = "chapter";
 
-            countryFlag.textContent = "🌍";
+    const heading = document.createElement("div");
+    heading.className = "chapter-head";
 
-            countryName.textContent = "Country";
+    const titleText = document.createElement("h3");
+    titleText.textContent = `Chapter ${chapterCounter}`;
 
-            countryCode.textContent =
-                "Calling Code: —";
-
-            return;
-
-        }
-
-        countryFlag.textContent =
-            selected.dataset.flag;
-
-        countryName.textContent =
-            selected.value;
-
-        countryCode.textContent =
-            "Calling Code: " +
-            selected.dataset.code;
-
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "btn danger";
+    remove.textContent = "Remove";
+    remove.addEventListener("click", () => {
+        wrapper.remove();
+        renumberChapters();
     });
 
-
-    /* =====================================================
-       LOAD SAVED BOOKS
-    ====================================================== */
-
-    function loadBooks() {
-
-        try {
-
-            const saved =
-                localStorage.getItem(STORAGE_KEY);
-
-            books =
-                saved
-                    ? JSON.parse(saved)
-                    : [];
-
-            if (!Array.isArray(books)) {
-
-                books = [];
-
-            }
-
-        } catch (error) {
-
-            books = [];
-
-        }
-
-        renderBooks();
-
-    }
-
-
-    function saveBooks() {
-
-        localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify(books)
-        );
-
-    }
-
-
-    /* =====================================================
-       IMAGE FILE
-    ====================================================== */
-
-    imageInput.addEventListener(
-        "change",
-        function () {
-
-            const file =
-                imageInput.files[0];
-
-            if (!file) return;
-
-            const reader =
-                new FileReader();
-
-            reader.onload = function (event) {
-
-                currentImage =
-                    event.target.result;
-
-                imagePreviewImg.src =
-                    currentImage;
-
-                imagePreview.style.display =
-                    "block";
-
-            };
-
-            reader.readAsDataURL(file);
-
-        }
-    );
-
-
-    /* =====================================================
-       VIDEO FILE
-    ====================================================== */
-
-    videoInput.addEventListener(
-        "change",
-        function () {
-
-            const file =
-                videoInput.files[0];
-
-            if (!file) return;
-
-            const reader =
-                new FileReader();
-
-            reader.onload = function (event) {
-
-                currentVideo =
-                    event.target.result;
-
-                videoPreviewElement.src =
-                    currentVideo;
-
-                videoPreview.style.display =
-                    "block";
-
-            };
-
-            reader.readAsDataURL(file);
-
-        }
-    );
-
-
-    /* =====================================================
-       LIVE LOCATION
-    ====================================================== */
-
-    document
-        .getElementById("get-location")
-        .addEventListener(
-            "click",
-            function () {
-
-                if (!navigator.geolocation) {
-
-                    locationStatus.textContent =
-                        "Geolocation is not supported.";
-
-                    return;
-
-                }
-
-                locationStatus.textContent =
-                    "Getting live location...";
-
-                navigator.geolocation.getCurrentPosition(
-
-                    function (position) {
-
-                        latitude.value =
-                            position.coords.latitude;
-
-                        longitude.value =
-                            position.coords.longitude;
-
-                        locationStatus.textContent =
-                            "Location captured: " +
-                            position.coords.latitude +
-                            ", " +
-                            position.coords.longitude;
-
-                    },
-
-                    function () {
-
-                        locationStatus.textContent =
-                            "Location permission denied or unavailable.";
-
-                    }
-
-                );
-
-            }
-        );
-
-
-    /* =====================================================
-       SAVE BOOK
-    ====================================================== */
-
-    form.addEventListener(
-        "submit",
-        function (event) {
-
-            event.preventDefault();
-
-
-            if (!bookName.value.trim()) {
-
-                message.textContent =
-                    "Please enter the book name.";
-
-                return;
-
-            }
-
-
-            const selectedCountry =
-                country.options[country.selectedIndex];
-
-
-            const data = {
-
-                id:
-                    bookId.value ||
-                    Date.now().toString(),
-
-                mobile:
-                    mobile.value.trim(),
-
-                email:
-                    email.value.trim(),
-
-                country:
-                    selectedCountry
-                        ? selectedCountry.value
-                        : "",
-
-                countryFlag:
-                    selectedCountry
-                        ? selectedCountry.dataset.flag || ""
-                        : "",
-
-                countryCode:
-                    selectedCountry
-                        ? selectedCountry.dataset.code || ""
-                        : "",
-
-                latitude:
-                    latitude.value,
-
-                longitude:
-                    longitude.value,
-
-                name:
-                    bookName.value.trim(),
-
-                subject:
-                    bookSubject.value.trim(),
-
-                image:
-                    currentImage,
-
-                video:
-                    currentVideo,
-
-                content:
-                    bookContent.value,
-
-                description:
-                    bookDescription.value,
-
-                updatedAt:
-                    new Date().toISOString()
-
-            };
-
-
-            const existingIndex =
-                books.findIndex(
-                    function (book) {
-
-                        return book.id === data.id;
-
-                    }
-                );
-
-
-            if (existingIndex >= 0) {
-
-                books[existingIndex] =
-                    data;
-
-                message.textContent =
-                    "Book updated successfully.";
-
-            } else {
-
-                books.unshift(data);
-
-                message.textContent =
-                    "Book saved successfully.";
-
-            }
-
-
-            saveBooks();
-
-            renderBooks();
-
-        }
-    );
-
-
-    /* =====================================================
-       RENDER BOOKS
-    ====================================================== */
-
-    function renderBooks() {
-
-        const query =
-            search.value
-                .trim()
-                .toLowerCase();
-
-
-        const filtered =
-            books.filter(
-                function (book) {
-
-                    return (
-
-                        (book.name || "")
-                            .toLowerCase()
-                            .includes(query)
-
-                        ||
-
-                        (book.subject || "")
-                            .toLowerCase()
-                            .includes(query)
-
-                        ||
-
-                        (book.content || "")
-                            .toLowerCase()
-                            .includes(query)
-
-                        ||
-
-                        (book.description || "")
-                            .toLowerCase()
-                            .includes(query)
-
-                    );
-
-                }
-            );
-
-
-        booksList.innerHTML = "";
-
-
-        if (!filtered.length) {
-
-            booksList.innerHTML =
-                '<div class="empty-books">' +
-                '📚 No saved books found.' +
-                '<br>' +
-                'कोई सेव की गई पुस्तक नहीं मिली।' +
-                '</div>';
-
+    heading.append(titleText, remove);
+
+    const titleField = document.createElement("div");
+    titleField.className = "field";
+
+    const titleLabel = document.createElement("label");
+    titleLabel.textContent = "Chapter Title";
+
+    const titleInput = document.createElement("input");
+    titleInput.className = "chapter-title-input";
+    titleInput.maxLength = 180;
+    titleInput.required = true;
+    titleInput.placeholder = "Enter chapter title";
+    titleInput.value = title;
+
+    titleField.append(titleLabel, titleInput);
+
+    const contentField = document.createElement("div");
+    contentField.className = "field";
+
+    const contentLabel = document.createElement("label");
+    contentLabel.textContent = "Chapter Content";
+
+    const contentInput = document.createElement("textarea");
+    contentInput.className = "chapter-content-input";
+    contentInput.maxLength = 100000;
+    contentInput.placeholder = "Write chapter content here...";
+    contentInput.value = content;
+
+    contentField.append(contentLabel, contentInput);
+    wrapper.append(heading, titleField, contentField);
+    $("chaptersContainer").appendChild(wrapper);
+}
+
+function renumberChapters() {
+    const all = $("chaptersContainer").querySelectorAll(".chapter");
+    all.forEach((chapter, index) => {
+        chapter.querySelector("h3").textContent =
+            `Chapter ${index + 1}`;
+    });
+    chapterCounter = all.length;
+}
+
+function collectChapters() {
+    const nodes = [...$("chaptersContainer").querySelectorAll(".chapter")];
+
+    return nodes.map((node, index) => ({
+        title:node.querySelector(".chapter-title-input").value.trim()
+            || `Chapter ${index + 1}`,
+        content:node.querySelector(".chapter-content-input").value.trim()
+    }));
+}
+
+/* File handling */
+function readFile(file, maxSize, type) {
+    return new Promise((resolve, reject) => {
+        if (!file) return resolve("");
+
+        if (file.size > maxSize) {
+            reject(new Error(`${type} file is larger than the allowed limit.`));
             return;
-
         }
 
-
-        filtered.forEach(
-            function (book) {
-
-                const card =
-                    document.createElement("article");
-
-                card.className =
-                    "book-card";
-
-
-                if (book.image) {
-
-                    const img =
-                        document.createElement("img");
-
-                    img.className =
-                        "book-card-image";
-
-                    img.src =
-                        book.image;
-
-                    img.alt =
-                        book.name || "Book";
-
-                    card.appendChild(img);
-
-                }
-
-
-                const title =
-                    document.createElement("h3");
-
-                title.textContent =
-                    "📖 " +
-                    (book.name || "Untitled Book");
-
-                card.appendChild(title);
-
-
-                const subject =
-                    document.createElement("div");
-
-                subject.className =
-                    "book-meta";
-
-                subject.textContent =
-                    "📚 Subject: " +
-                    (book.subject || "—");
-
-                card.appendChild(subject);
-
-
-                const countryInfo =
-                    document.createElement("div");
-
-                countryInfo.className =
-                    "book-meta";
-
-                countryInfo.textContent =
-                    (book.countryFlag || "🌍") +
-                    " " +
-                    (book.country || "Country") +
-                    " " +
-                    (book.countryCode || "");
-
-                card.appendChild(countryInfo);
-
-
-                const locationInfo =
-                    document.createElement("div");
-
-                locationInfo.className =
-                    "book-meta";
-
-                locationInfo.textContent =
-                    book.latitude &&
-                    book.longitude
-                        ? "📍 Location saved"
-                        : "📍 Location not saved";
-
-                card.appendChild(locationInfo);
-
-
-                const content =
-                    document.createElement("div");
-
-                content.className =
-                    "book-content-preview";
-
-                content.textContent =
-                    book.content || "";
-
-                card.appendChild(content);
-
-
-                if (book.description) {
-
-                    const description =
-                        document.createElement("p");
-
-                    description.className =
-                        "book-meta";
-
-                    description.textContent =
-                        "📝 " +
-                        book.description;
-
-                    card.appendChild(description);
-
-                }
-
-
-                if (book.video) {
-
-                    const video =
-                        document.createElement("video");
-
-                    video.controls = true;
-
-                    video.preload = "metadata";
-
-                    video.src =
-                        book.video;
-
-                    video.style.width =
-                        "100%";
-
-                    video.style.borderRadius =
-                        "10px";
-
-                    video.style.marginTop =
-                        "10px";
-
-                    card.appendChild(video);
-
-                }
-
-
-                const actions =
-                    document.createElement("div");
-
-                actions.className =
-                    "book-card-actions";
-
-
-                const editButton =
-                    document.createElement("button");
-
-                editButton.className =
-                    "book-btn";
-
-                editButton.textContent =
-                    "✏️ Edit / संपादित करें";
-
-                editButton.addEventListener(
-                    "click",
-                    function () {
-
-                        editBook(book.id);
-
-                    }
-                );
-
-
-                const readButton =
-                    document.createElement("a");
-
-                readButton.className =
-                    "book-btn";
-
-                readButton.href =
-                    "read.html?book=" +
-                    encodeURIComponent(book.id);
-
-                readButton.textContent =
-                    "📖 Read / पढ़ें";
-
-
-                const deleteButton =
-                    document.createElement("button");
-
-                deleteButton.className =
-                    "book-btn delete";
-
-                deleteButton.textContent =
-                    "🗑️ Delete / मिटाएं";
-
-                deleteButton.addEventListener(
-                    "click",
-                    function () {
-
-                        deleteBook(book.id);
-
-                    }
-                );
-
-
-                actions.appendChild(editButton);
-
-                actions.appendChild(readButton);
-
-                actions.appendChild(deleteButton);
-
-                card.appendChild(actions);
-
-                booksList.appendChild(card);
-
-            }
-        );
-
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error(`${type} file could not be read.`));
+        reader.readAsDataURL(file);
+    });
+}
+
+$("bookImage").addEventListener("change", async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    try {
+        imageData = await readFile(file, MAX_IMAGE_SIZE, "Image");
+        $("imagePreview").src = imageData;
+        $("imagePreview").hidden = false;
+    } catch (error) {
+        event.target.value = "";
+        showNotice(error.message, true);
+    }
+});
+
+$("bookVideo").addEventListener("change", async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    try {
+        videoData = await readFile(file, MAX_VIDEO_SIZE, "Video");
+        $("videoPreview").src = videoData;
+        $("videoPreview").hidden = false;
+    } catch (error) {
+        event.target.value = "";
+        showNotice(error.message, true);
+    }
+});
+
+/* Reset editor */
+function resetForm() {
+    $("bookForm").reset();
+    $("chaptersContainer").innerHTML = "";
+    $("imagePreview").removeAttribute("src");
+    $("imagePreview").hidden = true;
+    $("videoPreview").removeAttribute("src");
+    $("videoPreview").hidden = true;
+
+    imageData = "";
+    videoData = "";
+    editingId = null;
+    chapterCounter = 0;
+
+    $("formHeading").textContent = "➕ Create New Book";
+    $("editStatus").textContent = "New Book";
+    $("saveBtn").textContent = "Save Book";
+
+    addChapter();
+}
+
+function getFormBook() {
+    const title = $("bookTitle").value.trim();
+    const department = $("bookDepartment").value.trim();
+    const subject = $("bookSubject").value.trim();
+
+    if (!title || !department || !subject) {
+        throw new Error("Book Title, Department and Subject are required.");
     }
 
+    const chapters = collectChapters();
 
-    /* =====================================================
-       EDIT BOOK
-    ====================================================== */
-
-    function editBook(id) {
-
-        const book =
-            books.find(
-                function (item) {
-
-                    return item.id === id;
-
-                }
-            );
-
-
-        if (!book) return;
-
-
-        bookId.value =
-            book.id;
-
-        mobile.value =
-            book.mobile || "";
-
-        email.value =
-            book.email || "";
-
-        /*
-         * Password is intentionally not loaded
-         * from storage for security.
-         */
-
-        password.value =
-            "";
-
-
-        country.value =
-            book.country || "";
-
-        country.dispatchEvent(
-            new Event("change")
-        );
-
-
-        latitude.value =
-            book.latitude || "";
-
-        longitude.value =
-            book.longitude || "";
-
-
-        if (
-            book.latitude &&
-            book.longitude
-        ) {
-
-            locationStatus.textContent =
-                "Saved location: " +
-                book.latitude +
-                ", " +
-                book.longitude;
-
-        } else {
-
-            locationStatus.textContent =
-                "Location not selected";
-
-        }
-
-
-        bookName.value =
-            book.name || "";
-
-        bookSubject.value =
-            book.subject || "";
-
-        bookContent.value =
-            book.content || "";
-
-        bookDescription.value =
-            book.description || "";
-
-
-        currentImage =
-            book.image || "";
-
-        currentVideo =
-            book.video || "";
-
-
-        if (currentImage) {
-
-            imagePreviewImg.src =
-                currentImage;
-
-            imagePreview.style.display =
-                "block";
-
-        } else {
-
-            imagePreview.style.display =
-                "none";
-
-        }
-
-
-        if (currentVideo) {
-
-            videoPreviewElement.src =
-                currentVideo;
-
-            videoPreview.style.display =
-                "block";
-
-        } else {
-
-            videoPreview.style.display =
-                "none";
-
-        }
-
-
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth"
-        });
-
-
-        message.textContent =
-            "Editing book... / पुस्तक संपादन मोड";
-
+    if (!chapters.length) {
+        throw new Error("Please add at least one chapter.");
     }
 
+    if (chapters.some(chapter => !chapter.title)) {
+        throw new Error("Every chapter must have a title.");
+    }
 
-    /* =====================================================
-       DELETE BOOK
-    ====================================================== */
+    const previous = editingId
+        ? books.find(book => book.id === editingId)
+        : null;
 
-    function deleteBook(id) {
+    const id = previous?.id || createId();
+    const code = previous?.code || createCode();
 
-        const book =
-            books.find(
-                function (item) {
+    return {
+        ...(previous || {}),
+        id,
+        code,
+        title,
+        author:$("bookAuthor").value.trim(),
+        department,
+        subject,
+        topic:$("bookTopic").value.trim(),
+        level:$("bookLevel").value,
+        category:department,
+        description:$("bookDescription").value.trim(),
+        image:imageData || previous?.image || "",
+        video:videoData || previous?.video || "",
+        chapters,
+        content:chapters.map(chapter => chapter.content).join("\n\n"),
+        updatedAt:new Date().toISOString(),
+        createdAt:previous?.createdAt || new Date().toISOString()
+    };
+}
 
-                    return item.id === id;
+/* Save */
+$("bookForm").addEventListener("submit", event => {
+    event.preventDefault();
 
-                }
-            );
+    try {
+        const record = getFormBook();
 
+        if (editingId) {
+            const index = books.findIndex(book => book.id === editingId);
+            if (index < 0) throw new Error("Book record could not be found.");
+            books[index] = record;
+        } else {
+            books.unshift(record);
+        }
 
-        if (!book) return;
+        if (!saveBooks()) return;
 
-
-        const confirmed =
-            confirm(
-                "Delete this book?\n\n" +
-                "क्या इस पुस्तक को मिटाना है?"
-            );
-
-
-        if (!confirmed) return;
-
-
-        books =
-            books.filter(
-                function (item) {
-
-                    return item.id !== id;
-
-                }
-            );
-
-
-        saveBooks();
+        showNotice(editingId
+            ? "Book updated successfully."
+            : "New book saved successfully."
+        );
 
         renderBooks();
+        resetForm();
 
+    } catch (error) {
+        showNotice(error.message || "Book could not be saved.", true);
+    }
+});
 
-        if (bookId.value === id) {
+/* Edit */
+function editBook(id) {
+    const book = books.find(item => item.id === id);
+    if (!book) return;
 
-            clearForm();
+    editingId = id;
 
+    $("bookTitle").value = book.title;
+    $("bookAuthor").value = book.author;
+    $("bookDepartment").value = book.department;
+    $("bookSubject").value = book.subject;
+    $("bookTopic").value = book.topic;
+    $("bookLevel").value = book.level;
+    $("bookDescription").value = book.description;
+
+    imageData = book.image || "";
+    videoData = book.video || "";
+
+    $("imagePreview").src = imageData;
+    $("imagePreview").hidden = !imageData;
+
+    $("videoPreview").src = videoData;
+    $("videoPreview").hidden = !videoData;
+
+    $("chaptersContainer").innerHTML = "";
+    chapterCounter = 0;
+
+    (book.chapters.length ? book.chapters : [{
+        title:"Chapter 1",
+        content:book.content || ""
+    }]).forEach(chapter => addChapter(chapter.title, chapter.content));
+
+    $("formHeading").textContent = "✏️ Edit Book";
+    $("editStatus").textContent = "Editing";
+    $("saveBtn").textContent = "Update Book";
+
+    $("editorPanel").scrollIntoView({behavior:"smooth"});
+}
+
+/* Delete */
+function deleteBook(id) {
+    const book = books.find(item => item.id === id);
+    if (!book) return;
+
+    if (!confirm(`Delete "${book.title}" from this browser?`)) return;
+
+    books = books.filter(item => item.id !== id);
+
+    if (!saveBooks()) return;
+
+    renderBooks();
+    showNotice("Book deleted from local storage.");
+
+    if (editingId === id) resetForm();
+}
+
+/* Book cards */
+function renderBooks() {
+    const query = $("bookSearch").value.trim().toLowerCase();
+    const list = $("booksList");
+
+    const filtered = books.filter(book => {
+        const text = [
+            book.title,book.author,book.department,
+            book.subject,book.topic,book.description
+        ].join(" ").toLowerCase();
+
+        return text.includes(query);
+    });
+
+    $("bookCount").textContent = `${books.length} Books`;
+    list.innerHTML = "";
+
+    if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = books.length
+            ? "No matching books found."
+            : "No books have been added yet.";
+        list.appendChild(empty);
+        return;
+    }
+
+    filtered.forEach(book => {
+        const card = document.createElement("article");
+        card.className = "book-card";
+
+        const title = document.createElement("h3");
+        title.textContent = book.title;
+
+        const meta = document.createElement("div");
+        meta.className = "book-meta";
+        meta.textContent =
+            `${book.department} • ${book.subject}` +
+            (book.topic ? ` • ${book.topic}` : "") +
+            ` • ${book.chapters.length} Chapters`;
+
+        const description = document.createElement("p");
+        description.textContent = book.description || "No description provided.";
+
+        const code = document.createElement("div");
+        code.className = "book-meta";
+        code.textContent = `Book Code: ${book.code}`;
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const edit = document.createElement("button");
+        edit.className = "btn";
+        edit.type = "button";
+        edit.textContent = "Edit";
+        edit.addEventListener("click", () => editBook(book.id));
+
+        const read = document.createElement("a");
+        read.className = "btn primary";
+        read.textContent = "Read Book";
+        read.href = `read.html?code=${encodeURIComponent(book.code)}`;
+
+        const remove = document.createElement("button");
+        remove.className = "btn danger";
+        remove.type = "button";
+        remove.textContent = "Delete";
+        remove.addEventListener("click", () => deleteBook(book.id));
+
+        actions.append(edit, read, remove);
+        card.append(title, meta, description, code);
+
+        if (book.image) {
+            const image = document.createElement("img");
+            image.className = "preview-media";
+            image.src = book.image;
+            image.alt = "Book cover";
+            card.appendChild(image);
         }
 
+        card.appendChild(actions);
+        list.appendChild(card);
+    });
+}
 
-        message.textContent =
-            "Book deleted successfully.";
+/* Events */
+$("addChapterBtn").addEventListener("click", () => addChapter());
 
-    }
+$("resetBtn").addEventListener("click", () => {
+    resetForm();
+    showNotice("Form cleared.");
+});
 
+$("bookSearch").addEventListener("input", renderBooks);
 
-    /* =====================================================
-       CLEAR FORM
-    ====================================================== */
-
-    function clearForm() {
-
-        form.reset();
-
-        bookId.value = "";
-
-        currentImage = "";
-
-        currentVideo = "";
-
-        imagePreview.style.display =
-            "none";
-
-        videoPreview.style.display =
-            "none";
-
-        imagePreviewImg.removeAttribute("src");
-
-        videoPreviewElement.removeAttribute("src");
-
-        latitude.value = "";
-
-        longitude.value = "";
-
-        locationStatus.textContent =
-            "Location not selected";
-
-        countryFlag.textContent =
-            "🌍";
-
-        countryName.textContent =
-            "Country";
-
-        countryCode.textContent =
-            "Calling Code: —";
-
-        message.textContent = "";
-
-    }
-
-
-    document
-        .getElementById("clear-book")
-        .addEventListener(
-            "click",
-            clearForm
-        );
-
-
-    /* =====================================================
-       SEARCH
-    ====================================================== */
-
-    search.addEventListener(
-        "input",
-        renderBooks
-    );
-
-
-    /* =====================================================
-       START
-    ====================================================== */
-
-    loadBooks();
-
-
-})();
+/* Start */
+loadBooks();
+resetForm();
+renderBooks();
 
 </script>
-
-
-<!-- =========================================================
-     EXISTING ALON HISTORYVERSE SYSTEM SCRIPTS
-========================================================== -->
-
-<script src="../jss/core.js"></script>
-
-<script src="../jss/system.js"></script>
-
-<script src="../jss/library-engine.js"></script>
-
-
 </body>
-
 </html>
