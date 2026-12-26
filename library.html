@@ -1,26 +1,21 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Library • ALON HISTORYVERSE 24</title>
 
     <meta
         name="description"
-        content="Read saved books, like, dislike and comment in ALON HISTORYVERSE 24 Library."
+        content="Read saved books, chapters, like, dislike and comment in ALON HISTORYVERSE 24 Library."
     >
 
     <link rel="stylesheet" href="../css/style.css">
 
     <style>
-
         .library-page {
             max-width: 1200px;
             margin: auto;
@@ -85,8 +80,7 @@
 
         .books-grid {
             display: grid;
-            grid-template-columns:
-                repeat(auto-fit,minmax(280px,1fr));
+            grid-template-columns: repeat(auto-fit,minmax(280px,1fr));
             gap: 18px;
         }
 
@@ -95,6 +89,7 @@
             border-radius: 15px;
             padding: 16px;
             background: rgba(255,255,255,.025);
+            min-width: 0;
         }
 
         .library-book-card img {
@@ -126,6 +121,7 @@
 
         .reader-content {
             white-space: pre-wrap;
+            overflow-wrap: anywhere;
             line-height: 1.8;
             font-size: 1.05rem;
         }
@@ -143,6 +139,18 @@
             max-height: 500px;
             border-radius: 12px;
             margin: 15px 0;
+        }
+
+        .chapter-card {
+            border: 1px solid rgba(215,179,90,.25);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 15px 0;
+            background: rgba(255,255,255,.02);
+        }
+
+        .chapter-card h3 {
+            margin-top: 0;
         }
 
         .reaction-row {
@@ -218,6 +226,7 @@
 
         .comment-text {
             white-space: pre-wrap;
+            overflow-wrap: anywhere;
             margin: 8px 0;
             line-height: 1.6;
         }
@@ -231,6 +240,7 @@
             text-align: center;
             padding: 30px;
             opacity: .7;
+            grid-column: 1 / -1;
         }
 
         .reader-list {
@@ -253,7 +263,6 @@
         }
 
         @media (max-width: 650px) {
-
             .library-page {
                 padding: 12px;
             }
@@ -269,29 +278,16 @@
             .reaction-btn {
                 width: 100%;
             }
-
         }
-
     </style>
-
 </head>
-
 
 <body>
 
 <main class="library-page">
 
-
-    <!-- =====================================================
-         HEADER
-    ====================================================== -->
-
     <header class="library-header">
-
-        <a
-            href="../index.html"
-            class="back-link"
-        >
+        <a href="../index.html" class="back-link">
             ← Back to ALON HISTORYVERSE 24
         </a>
 
@@ -306,16 +302,9 @@
             <br>
             पढ़ें • पसंद करें • प्रतिक्रिया दें
         </p>
-
     </header>
 
-
-    <!-- =====================================================
-         BOOK SEARCH
-    ====================================================== -->
-
     <section class="library-panel">
-
         <h2>
             🔎 Find Your Book
             <br>
@@ -329,7 +318,6 @@
         </p>
 
         <div class="library-search">
-
             <input
                 type="search"
                 id="library-search"
@@ -344,41 +332,23 @@
             >
                 🔎 Search
             </button>
-
         </div>
-
     </section>
 
-
-    <!-- =====================================================
-         AVAILABLE BOOKS
-    ====================================================== -->
-
     <section class="library-panel">
-
         <h2>
             📖 Available Books
             <br>
             उपलब्ध पुस्तकें
         </h2>
 
-        <div
-            id="books-list"
-            class="books-grid"
-        ></div>
-
+        <div id="books-list" class="books-grid"></div>
     </section>
-
-
-    <!-- =====================================================
-         READER
-    ====================================================== -->
 
     <section
         id="reader-area"
         class="library-panel reader-area"
     >
-
         <button
             type="button"
             class="library-btn"
@@ -387,148 +357,259 @@
             ← Back to Books
         </button>
 
-
         <div id="reader"></div>
-
     </section>
 
-
-    <!-- =====================================================
-         NAVIGATION
-    ====================================================== -->
-
     <section class="library-panel">
-
         <div class="books-grid">
 
-            <a
-                href="department.html"
-                class="library-book-card"
-            >
+            <a href="department.html" class="library-book-card">
                 🏛️ Department
                 <br>
                 विभाग
             </a>
 
-            <a
-                href="subject.html"
-                class="library-book-card"
-            >
+            <a href="subject.html" class="library-book-card">
                 📚 Subject
                 <br>
                 विषय
             </a>
 
-            <a
-                href="book.html"
-                class="library-book-card"
-            >
+            <a href="book.html" class="library-book-card">
                 ✍️ Book Manager
                 <br>
                 पुस्तक प्रबंधन
             </a>
 
-            <a
-                href="read.html"
-                class="library-book-card"
-            >
+            <a href="read.html" class="library-book-card">
                 📖 Read
                 <br>
                 पढ़ें
             </a>
 
-            <a
-                href="../index.html"
-                class="library-book-card"
-            >
+            <a href="../index.html" class="library-book-card">
                 🏠 Home
                 <br>
                 मुख्य पृष्ठ
             </a>
 
         </div>
-
     </section>
 
-
-    <!-- =====================================================
-         FOOTER
-    ====================================================== -->
-
     <footer>
-
         <p>
             © ALON HISTORYVERSE 24
             • Baba Thecno Guru
         </p>
-
     </footer>
 
 </main>
 
-
 <script>
-
 (function () {
 
     "use strict";
 
-
     /* =====================================================
-       STORAGE
+       STORAGE KEYS
     ====================================================== */
 
-    const BOOK_KEY =
-        "alon_historyverse_24_books";
-
-    const LIBRARY_KEY =
-        "alon_historyverse_24_library_data";
-
-    const READER_KEY =
-        "alon_historyverse_24_reader_id";
-
+    const BOOK_KEY = "alon_historyverse_24_books";
+    const MANAGER_BOOK_KEY = "ALON_HISTORYVERSE_BOOKS";
+    const LIBRARY_KEY = "alon_historyverse_24_library_data";
+    const READER_KEY = "alon_historyverse_24_reader_id";
 
     /* =====================================================
        ELEMENTS
     ====================================================== */
 
-    const searchInput =
-        document.getElementById(
-            "library-search"
-        );
-
-    const searchButton =
-        document.getElementById(
-            "search-book"
-        );
-
-    const booksList =
-        document.getElementById(
-            "books-list"
-        );
-
-    const readerArea =
-        document.getElementById(
-            "reader-area"
-        );
-
-    const reader =
-        document.getElementById(
-            "reader"
-        );
-
-    const closeReader =
-        document.getElementById(
-            "close-reader"
-        );
-
+    const searchInput = document.getElementById("library-search");
+    const searchButton = document.getElementById("search-book");
+    const booksList = document.getElementById("books-list");
+    const readerArea = document.getElementById("reader-area");
+    const reader = document.getElementById("reader");
+    const closeReader = document.getElementById("close-reader");
 
     let books = [];
-
     let libraryData = {};
-
     let currentBookId = "";
 
+    /* =====================================================
+       SAFE STORAGE HELPERS
+    ====================================================== */
+
+    function readStorageArray(key) {
+        try {
+            const value = JSON.parse(localStorage.getItem(key) || "[]");
+            return Array.isArray(value) ? value : [];
+        } catch (error) {
+            console.error("Book storage read error:", key, error);
+            return [];
+        }
+    }
+
+    function readStorageObject(key) {
+        try {
+            const value = JSON.parse(localStorage.getItem(key) || "{}");
+
+            if (
+                value &&
+                typeof value === "object" &&
+                !Array.isArray(value)
+            ) {
+                return value;
+            }
+
+            return {};
+        } catch (error) {
+            console.error("Library data read error:", error);
+            return {};
+        }
+    }
+
+    /* =====================================================
+       BOOK NORMALIZATION
+       Supports old Library and new Book Manager fields.
+    ====================================================== */
+
+    function normalizeBook(raw) {
+
+        if (!raw || typeof raw !== "object") {
+            return null;
+        }
+
+        const id = String(
+            raw.id ||
+            raw.code ||
+            raw.bookId ||
+            ""
+        ).trim();
+
+        const code = String(
+            raw.code ||
+            raw.id ||
+            raw.bookId ||
+            ""
+        ).trim();
+
+        const title = String(
+            raw.title ||
+            raw.name ||
+            raw.bookName ||
+            "Untitled Book"
+        );
+
+        const chapters = Array.isArray(raw.chapters)
+            ? raw.chapters.filter(function (chapter) {
+                return chapter && typeof chapter === "object";
+            })
+            : [];
+
+        return {
+            ...raw,
+
+            id: id,
+            code: code,
+
+            name: String(
+                raw.name ||
+                raw.title ||
+                raw.bookName ||
+                "Untitled Book"
+            ),
+
+            title: title,
+
+            author: String(raw.author || ""),
+
+            department: String(raw.department || ""),
+
+            subject: String(raw.subject || ""),
+
+            topic: String(raw.topic || ""),
+
+            level: String(
+                raw.level ||
+                raw.learningLevel ||
+                ""
+            ),
+
+            description: String(raw.description || ""),
+
+            image: raw.image || "",
+
+            video: raw.video || "",
+
+            chapters: chapters,
+
+            content: String(raw.content || raw.text || "")
+        };
+    }
+
+    /* =====================================================
+       LOAD BOOKS FROM BOTH MANAGER STORAGE KEYS
+    ====================================================== */
+
+    function loadBooks() {
+
+        const primaryBooks = readStorageArray(BOOK_KEY);
+        const managerBooks = readStorageArray(MANAGER_BOOK_KEY);
+
+        const combined = [
+            ...primaryBooks,
+            ...managerBooks
+        ];
+
+        const bookMap = new Map();
+
+        combined.forEach(function (raw) {
+
+            const book = normalizeBook(raw);
+
+            if (!book) return;
+
+            const identity = String(
+                book.id ||
+                book.code ||
+                book.title
+            ).trim().toLowerCase();
+
+            if (!identity) return;
+
+            const existing = bookMap.get(identity);
+
+            /*
+             * Prefer the record containing more usable
+             * information, especially chapters and content.
+             */
+
+            if (!existing) {
+                bookMap.set(identity, book);
+                return;
+            }
+
+            const existingScore =
+                (existing.chapters.length * 3) +
+                (existing.content ? 2 : 0) +
+                (existing.description ? 1 : 0) +
+                (existing.image ? 1 : 0);
+
+            const newScore =
+                (book.chapters.length * 3) +
+                (book.content ? 2 : 0) +
+                (book.description ? 1 : 0) +
+                (book.image ? 1 : 0);
+
+            if (newScore > existingScore) {
+                bookMap.set(identity, {
+                    ...existing,
+                    ...book
+                });
+            }
+        });
+
+        books = Array.from(bookMap.values());
+    }
 
     /* =====================================================
        READER ID
@@ -536,1594 +617,937 @@
 
     function createReaderId() {
 
-        const chars =
-            "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        let result = "READER-";
 
-        let result =
-            "READER-";
-
-        for (
-            let i = 0;
-            i < 6;
-            i++
-        ) {
-
-            result +=
-                chars.charAt(
-                    Math.floor(
-                        Math.random() *
-                        chars.length
-                    )
-                );
-
+        for (let i = 0; i < 6; i++) {
+            result += chars.charAt(
+                Math.floor(Math.random() * chars.length)
+            );
         }
 
         return result;
-
     }
-
 
     function getReaderId() {
 
-        let id =
-            localStorage.getItem(
-                READER_KEY
-            );
+        let id = "";
 
-        if (!id) {
+        try {
+            id = localStorage.getItem(READER_KEY) || "";
 
-            id =
-                createReaderId();
-
-            localStorage.setItem(
-                READER_KEY,
-                id
-            );
-
+            if (!id) {
+                id = createReaderId();
+                localStorage.setItem(READER_KEY, id);
+            }
+        } catch (error) {
+            id = createReaderId();
         }
 
         return id;
-
     }
 
-
-    const readerId =
-        getReaderId();
-
+    const readerId = getReaderId();
 
     /* =====================================================
-       LOAD DATA
+       LIBRARY DATA
     ====================================================== */
 
-    function loadBooks() {
-
-        try {
-
-            books =
-                JSON.parse(
-                    localStorage.getItem(
-                        BOOK_KEY
-                    ) || "[]"
-                );
-
-            if (!Array.isArray(books)) {
-
-                books = [];
-
-            }
-
-        } catch (error) {
-
-            books = [];
-
-        }
-
-    }
-
-
     function loadLibraryData() {
-
-        try {
-
-            libraryData =
-                JSON.parse(
-                    localStorage.getItem(
-                        LIBRARY_KEY
-                    ) || "{}"
-                );
-
-            if (
-                !libraryData ||
-                typeof libraryData !== "object"
-            ) {
-
-                libraryData = {};
-
-            }
-
-        } catch (error) {
-
-            libraryData = {};
-
-        }
-
+        libraryData = readStorageObject(LIBRARY_KEY);
     }
-
 
     function saveLibraryData() {
-
-        localStorage.setItem(
-            LIBRARY_KEY,
-            JSON.stringify(
-                libraryData
-            )
-        );
-
+        try {
+            localStorage.setItem(
+                LIBRARY_KEY,
+                JSON.stringify(libraryData)
+            );
+        } catch (error) {
+            console.error("Could not save Library data:", error);
+            alert("Library data could not be saved in this browser.");
+        }
     }
 
+    /* =====================================================
+       BOOK IDENTIFIERS
+    ====================================================== */
+
+    function getBookCode(book) {
+        return String(book.code || book.id || "");
+    }
+
+    function getBookKey(book) {
+        return String(book.id || book.code || "");
+    }
+
+    function findBook(identifier) {
+
+        const value = String(identifier || "").trim().toLowerCase();
+
+        return books.find(function (book) {
+
+            return (
+                String(book.id || "").toLowerCase() === value ||
+                String(book.code || "").toLowerCase() === value ||
+                String(book.title || "").toLowerCase() === value ||
+                String(book.name || "").toLowerCase() === value
+            );
+
+        }) || null;
+    }
 
     /* =====================================================
-       BOOK DATA
+       BOOK REACTION DATA
     ====================================================== */
 
     function getBookData(id) {
 
-        if (!libraryData[id]) {
-
-            libraryData[id] = {
-
-                likes: [],
-
-                dislikes: [],
-
-                readers: [],
-
-                comments: []
-
-            };
-
+        if (!libraryData[id] || typeof libraryData[id] !== "object") {
+            libraryData[id] = {};
         }
 
-        return libraryData[id];
+        const data = libraryData[id];
 
+        if (!Array.isArray(data.likes)) data.likes = [];
+        if (!Array.isArray(data.dislikes)) data.dislikes = [];
+        if (!Array.isArray(data.readers)) data.readers = [];
+        if (!Array.isArray(data.comments)) data.comments = [];
+
+        return data;
     }
 
-
     /* =====================================================
-       BOOK CODE
+       SAFE ELEMENT HELPER
     ====================================================== */
 
-    function getBookCode(book) {
+    function createTextElement(tag, className, value) {
 
-        return String(
-            book.id || ""
-        );
+        const element = document.createElement(tag);
 
+        if (className) {
+            element.className = className;
+        }
+
+        element.textContent = String(value || "");
+
+        return element;
     }
 
-
     /* =====================================================
-       SHOW BOOK LIST
+       RENDER BOOK LIST
     ====================================================== */
 
-    function renderBooks(
-        query = ""
-    ) {
+    function renderBooks(query = "") {
 
-        const text =
-            query
-                .trim()
-                .toLowerCase();
+        const text = String(query).trim().toLowerCase();
 
+        const filtered = books.filter(function (book) {
 
-        const filtered =
-            books.filter(
-                function (book) {
+            const searchable = [
+                book.name,
+                book.title,
+                book.subject,
+                book.topic,
+                book.department,
+                book.author,
+                book.id,
+                book.code,
+                book.description,
+                book.level
+            ].join(" ").toLowerCase();
 
-                    const name =
-                        String(
-                            book.name || ""
-                        ).toLowerCase();
-
-                    const subject =
-                        String(
-                            book.subject || ""
-                        ).toLowerCase();
-
-                    const id =
-                        String(
-                            book.id || ""
-                        ).toLowerCase();
-
-                    return (
-                        !text ||
-                        name.includes(text) ||
-                        subject.includes(text) ||
-                        id.includes(text)
-                    );
-
-                }
-            );
-
+            return !text || searchable.includes(text);
+        });
 
         booksList.innerHTML = "";
 
-
         if (!filtered.length) {
 
-            booksList.innerHTML =
-                '<div class="empty-library">' +
-                '📚 No book found.' +
-                '<br>' +
-                'इस नाम या Code की कोई saved book नहीं मिली।' +
-                '<br><br>' +
-                'पहले Book Manager में book save करें।' +
-                '</div>';
+            const empty = document.createElement("div");
+            empty.className = "empty-library";
 
+            empty.textContent =
+                books.length === 0
+                    ? "📚 No saved books found. Please save a book in Book Manager first. / अभी कोई पुस्तक उपलब्ध नहीं है।"
+                    : "📚 No matching book found. / इस नाम या Code की कोई पुस्तक नहीं मिली।";
+
+            booksList.appendChild(empty);
             return;
-
         }
 
+        filtered.forEach(function (book) {
 
-        filtered.forEach(
-            function (book) {
+            const key = getBookKey(book);
+            const data = getBookData(key);
 
-                const data =
-                    getBookData(
-                        getBookCode(book)
-                    );
+            const card = document.createElement("article");
+            card.className = "library-book-card";
 
+            if (book.image) {
 
-                const card =
-                    document.createElement(
-                        "article"
-                    );
+                const image = document.createElement("img");
+                image.src = book.image;
+                image.alt = book.title || "Book";
+                image.loading = "lazy";
 
-                card.className =
-                    "library-book-card";
-
-
-                if (book.image) {
-
-                    const image =
-                        document.createElement(
-                            "img"
-                        );
-
-                    image.src =
-                        book.image;
-
-                    image.alt =
-                        book.name ||
-                        "Book";
-
-                    card.appendChild(
-                        image
-                    );
-
-                }
-
-
-                const title =
-                    document.createElement(
-                        "h3"
-                    );
-
-                title.textContent =
-                    "📖 " +
-                    (
-                        book.name ||
-                        "Untitled Book"
-                    );
-
-                card.appendChild(
-                    title
-                );
-
-
-                const subject =
-                    document.createElement(
-                        "p"
-                    );
-
-                subject.className =
-                    "book-meta";
-
-                subject.textContent =
-                    "📚 Subject: " +
-                    (
-                        book.subject ||
-                        "—"
-                    );
-
-                card.appendChild(
-                    subject
-                );
-
-
-                const id =
-                    document.createElement(
-                        "p"
-                    );
-
-                id.className =
-                    "book-id";
-
-                id.textContent =
-                    "Book ID / Code: " +
-                    getBookCode(book);
-
-                card.appendChild(
-                    id
-                );
-
-
-                const stats =
-                    document.createElement(
-                        "p"
-                    );
-
-                stats.className =
-                    "book-meta";
-
-                stats.textContent =
-                    "❤️ " +
-                    data.likes.length +
-                    "   👎 " +
-                    data.dislikes.length +
-                    "   👁️ " +
-                    data.readers.length;
-
-                card.appendChild(
-                    stats
-                );
-
-
-                const open =
-                    document.createElement(
-                        "button"
-                    );
-
-                open.type =
-                    "button";
-
-                open.className =
-                    "library-btn";
-
-                open.textContent =
-                    "📖 Open / पढ़ें";
-
-                open.addEventListener(
-                    "click",
-                    function () {
-
-                        openBook(
-                            getBookCode(book)
-                        );
-
-                    }
-                );
-
-
-                card.appendChild(
-                    open
-                );
-
-                booksList.appendChild(
-                    card
-                );
-
+                card.appendChild(image);
             }
-        );
 
+            card.appendChild(
+                createTextElement(
+                    "h3",
+                    "",
+                    "📖 " + book.title
+                )
+            );
+
+            card.appendChild(
+                createTextElement(
+                    "p",
+                    "book-meta",
+                    "📚 Subject: " + (book.subject || "—")
+                )
+            );
+
+            if (book.topic) {
+                card.appendChild(
+                    createTextElement(
+                        "p",
+                        "book-meta",
+                        "📌 Topic: " + book.topic
+                    )
+                );
+            }
+
+            if (book.author) {
+                card.appendChild(
+                    createTextElement(
+                        "p",
+                        "book-meta",
+                        "✍️ Author: " + book.author
+                    )
+                );
+            }
+
+            card.appendChild(
+                createTextElement(
+                    "p",
+                    "book-id",
+                    "Book ID / Code: " + getBookCode(book)
+                )
+            );
+
+            if (book.chapters.length) {
+                card.appendChild(
+                    createTextElement(
+                        "p",
+                        "book-meta",
+                        "📑 Chapters: " + book.chapters.length
+                    )
+                );
+            }
+
+            card.appendChild(
+                createTextElement(
+                    "p",
+                    "book-meta",
+                    "❤️ " + data.likes.length +
+                    "   👎 " + data.dislikes.length +
+                    "   👁️ " + data.readers.length
+                )
+            );
+
+            const open = document.createElement("button");
+            open.type = "button";
+            open.className = "library-btn";
+            open.textContent = "📖 Open / पढ़ें";
+
+            open.addEventListener("click", function () {
+                openBook(key);
+            });
+
+            card.appendChild(open);
+            booksList.appendChild(card);
+        });
     }
 
+    /* =====================================================
+       RENDER BOOK CHAPTERS
+    ====================================================== */
+
+    function renderChapters(book) {
+
+        if (!Array.isArray(book.chapters) || !book.chapters.length) {
+            return false;
+        }
+
+        reader.appendChild(
+            createTextElement(
+                "h3",
+                "",
+                "📑 Chapters / अध्याय"
+            )
+        );
+
+        book.chapters.forEach(function (chapter, index) {
+
+            const chapterCard = document.createElement("section");
+            chapterCard.className = "chapter-card";
+
+            const chapterTitle = String(
+                chapter.title ||
+                chapter.name ||
+                ("Chapter " + (index + 1))
+            );
+
+            chapterCard.appendChild(
+                createTextElement(
+                    "h3",
+                    "",
+                    "📖 " + chapterTitle
+                )
+            );
+
+            const chapterContent = String(
+                chapter.content ||
+                chapter.text ||
+                chapter.description ||
+                ""
+            );
+
+            chapterCard.appendChild(
+                createTextElement(
+                    "div",
+                    "reader-content",
+                    chapterContent || "No content available in this chapter."
+                )
+            );
+
+            reader.appendChild(chapterCard);
+        });
+
+        return true;
+    }
 
     /* =====================================================
        OPEN BOOK
     ====================================================== */
 
-    function openBook(id) {
+    function openBook(identifier) {
 
-        const book =
-            books.find(
-                function (item) {
-
-                    return String(
-                        item.id
-                    ) === String(id);
-
-                }
-            );
-
+        const book = findBook(identifier);
 
         if (!book) {
-
-            alert(
-                "This book does not exist in the website Library."
-            );
-
+            alert("This book does not exist in the website Library.");
             return;
-
         }
 
+        currentBookId = getBookKey(book);
 
-        currentBookId =
-            String(id);
-
-
-        const data =
-            getBookData(
-                currentBookId
-            );
-
+        const data = getBookData(currentBookId);
 
         /* RECORD READER */
 
-        if (
-            !data.readers.includes(
-                readerId
-            )
-        ) {
-
-            data.readers.push(
-                readerId
-            );
-
+        if (!data.readers.includes(readerId)) {
+            data.readers.push(readerId);
         }
-
 
         saveLibraryData();
 
-
         reader.innerHTML = "";
 
-
-        /* BOOK TITLE */
-
-        const title =
-            document.createElement(
-                "h2"
-            );
-
-        title.className =
-            "reader-title";
-
-        title.textContent =
-            "📖 " +
-            (
-                book.name ||
-                "Untitled Book"
-            );
+        /* TITLE */
 
         reader.appendChild(
-            title
+            createTextElement(
+                "h2",
+                "reader-title",
+                "📖 " + book.title
+            )
         );
 
-
-        /* BOOK ID */
-
-        const idText =
-            document.createElement(
-                "div"
-            );
-
-        idText.className =
-            "book-id";
-
-        idText.textContent =
-            "Book ID / Code: " +
-            getBookCode(book);
+        /* CODE */
 
         reader.appendChild(
-            idText
+            createTextElement(
+                "div",
+                "book-id",
+                "Book ID / Code: " + getBookCode(book)
+            )
         );
 
-
-        /* SUBJECT */
-
-        const subject =
-            document.createElement(
-                "p"
-            );
-
-        subject.className =
-            "book-meta";
-
-        subject.textContent =
-            "📚 Subject: " +
-            (
-                book.subject ||
-                "—"
-            );
+        /* BOOK META */
 
         reader.appendChild(
-            subject
+            createTextElement(
+                "p",
+                "book-meta",
+                "📚 Subject: " + (book.subject || "—")
+            )
         );
 
+        if (book.topic) {
+            reader.appendChild(
+                createTextElement(
+                    "p",
+                    "book-meta",
+                    "📌 Topic: " + book.topic
+                )
+            );
+        }
+
+        if (book.department) {
+            reader.appendChild(
+                createTextElement(
+                    "p",
+                    "book-meta",
+                    "🏛️ Department: " + book.department
+                )
+            );
+        }
+
+        if (book.author) {
+            reader.appendChild(
+                createTextElement(
+                    "p",
+                    "book-meta",
+                    "✍️ Author: " + book.author
+                )
+            );
+        }
+
+        if (book.level) {
+            reader.appendChild(
+                createTextElement(
+                    "p",
+                    "book-meta",
+                    "🎓 Learning Level: " + book.level
+                )
+            );
+        }
 
         /* IMAGE */
 
         if (book.image) {
 
-            const image =
-                document.createElement(
-                    "img"
-                );
+            const image = document.createElement("img");
 
-            image.className =
-                "reader-image";
+            image.className = "reader-image";
+            image.src = book.image;
+            image.alt = book.title || "Book image";
 
-            image.src =
-                book.image;
-
-            image.alt =
-                book.name ||
-                "Book image";
-
-            reader.appendChild(
-                image
-            );
-
+            reader.appendChild(image);
         }
-
 
         /* VIDEO */
 
         if (book.video) {
 
-            const video =
-                document.createElement(
-                    "video"
-                );
+            const video = document.createElement("video");
 
-            video.className =
-                "reader-video";
-
+            video.className = "reader-video";
             video.controls = true;
+            video.preload = "metadata";
+            video.src = book.video;
 
-            video.src =
-                book.video;
-
-            reader.appendChild(
-                video
-            );
-
+            reader.appendChild(video);
         }
-
-
-        /* BOOK CONTENT */
-
-        const contentHeading =
-            document.createElement(
-                "h3"
-            );
-
-        contentHeading.textContent =
-            "📚 Book Content / पुस्तक सामग्री";
-
-        reader.appendChild(
-            contentHeading
-        );
-
-
-        const content =
-            document.createElement(
-                "div"
-            );
-
-        content.className =
-            "reader-content";
-
-        content.textContent =
-            book.content ||
-            "No book content available.";
-
-        reader.appendChild(
-            content
-        );
-
 
         /* DESCRIPTION */
 
         if (book.description) {
 
-            const descriptionBox =
-                document.createElement(
-                    "div"
-                );
-
-            descriptionBox.className =
-                "description-box";
-
-            descriptionBox.innerHTML =
-                "<strong>📝 Description / विवरण</strong>";
-
-            const descriptionText =
-                document.createElement(
-                    "p"
-                );
-
-            descriptionText.textContent =
-                book.description;
+            const descriptionBox = document.createElement("div");
+            descriptionBox.className = "description-box";
 
             descriptionBox.appendChild(
-                descriptionText
+                createTextElement(
+                    "strong",
+                    "",
+                    "📝 Description / विवरण"
+                )
+            );
+
+            descriptionBox.appendChild(
+                createTextElement(
+                    "p",
+                    "",
+                    book.description
+                )
+            );
+
+            reader.appendChild(descriptionBox);
+        }
+
+        /* CHAPTERS OR OLD CONTENT */
+
+        const hasChapters = renderChapters(book);
+
+        if (book.content) {
+
+            reader.appendChild(
+                createTextElement(
+                    "h3",
+                    "",
+                    "📚 Book Content / पुस्तक सामग्री"
+                )
             );
 
             reader.appendChild(
-                descriptionBox
+                createTextElement(
+                    "div",
+                    "reader-content",
+                    book.content
+                )
             );
 
+        } else if (!hasChapters) {
+
+            reader.appendChild(
+                createTextElement(
+                    "h3",
+                    "",
+                    "📚 Book Content / पुस्तक सामग्री"
+                )
+            );
+
+            reader.appendChild(
+                createTextElement(
+                    "div",
+                    "reader-content",
+                    "No book content available yet."
+                )
+            );
         }
 
+        /* READER STATISTICS */
 
-        /* =================================================
-           READER STATISTICS
-        ================================================== */
+        const stats = document.createElement("div");
+        stats.className = "reader-stat";
 
-        const stats =
-            document.createElement(
-                "div"
-            );
+        stats.textContent =
+            "❤️ Likes: " + data.likes.length +
+            "     👎 Dislikes: " + data.dislikes.length +
+            "     👁️ Readers: " + data.readers.length;
 
-        stats.className =
-            "reader-stat";
+        reader.appendChild(stats);
 
-        stats.innerHTML =
-            "❤️ Likes: " +
-            data.likes.length +
-            " &nbsp;&nbsp; " +
-
-            "👎 Dislikes: " +
-            data.dislikes.length +
-            " &nbsp;&nbsp; " +
-
-            "👁️ Readers: " +
-            data.readers.length;
+        /* REACTIONS */
 
         reader.appendChild(
-            stats
-        );
-
-
-        /* =================================================
-           REACTIONS
-        ================================================== */
-
-        const reactionTitle =
-            document.createElement(
-                "h3"
-            );
-
-        reactionTitle.textContent =
-            "❤️ Your Reaction / आपकी प्रतिक्रिया";
-
-        reader.appendChild(
-            reactionTitle
-        );
-
-
-        const reactionRow =
-            document.createElement(
-                "div"
-            );
-
-        reactionRow.className =
-            "reaction-row";
-
-
-        const likeButton =
-            document.createElement(
-                "button"
-            );
-
-        likeButton.type =
-            "button";
-
-        likeButton.className =
-            "reaction-btn";
-
-        likeButton.innerHTML =
-            "❤️ Like <span class='reaction-count'>" +
-            data.likes.length +
-            "</span>";
-
-
-        const dislikeButton =
-            document.createElement(
-                "button"
-            );
-
-        dislikeButton.type =
-            "button";
-
-        dislikeButton.className =
-            "reaction-btn";
-
-        dislikeButton.innerHTML =
-            "👎 Dislike <span class='reaction-count'>" +
-            data.dislikes.length +
-            "</span>";
-
-
-        if (
-            data.likes.includes(
-                readerId
+            createTextElement(
+                "h3",
+                "",
+                "❤️ Your Reaction / आपकी प्रतिक्रिया"
             )
-        ) {
+        );
 
-            likeButton.classList.add(
-                "active"
-            );
+        const reactionRow = document.createElement("div");
+        reactionRow.className = "reaction-row";
 
+        const likeButton = document.createElement("button");
+        likeButton.type = "button";
+        likeButton.className = "reaction-btn";
+        likeButton.textContent = "❤️ Like " + data.likes.length;
+
+        const dislikeButton = document.createElement("button");
+        dislikeButton.type = "button";
+        dislikeButton.className = "reaction-btn";
+        dislikeButton.textContent = "👎 Dislike " + data.dislikes.length;
+
+        if (data.likes.includes(readerId)) {
+            likeButton.classList.add("active");
         }
 
+        if (data.dislikes.includes(readerId)) {
+            dislikeButton.classList.add("active");
+        }
 
-        if (
-            data.dislikes.includes(
-                readerId
+        likeButton.addEventListener("click", function () {
+            toggleReaction("like");
+        });
+
+        dislikeButton.addEventListener("click", function () {
+            toggleReaction("dislike");
+        });
+
+        reactionRow.appendChild(likeButton);
+        reactionRow.appendChild(dislikeButton);
+
+        reader.appendChild(reactionRow);
+
+        /* READER ID */
+
+        const readerInfo = document.createElement("p");
+        readerInfo.className = "book-meta";
+
+        readerInfo.appendChild(
+            document.createTextNode("👤 Your Reader ID: ")
+        );
+
+        const readerStrong = document.createElement("strong");
+        readerStrong.textContent = readerId;
+
+        readerInfo.appendChild(readerStrong);
+        reader.appendChild(readerInfo);
+
+        /* READER LIST */
+
+        reader.appendChild(
+            createTextElement(
+                "h3",
+                "",
+                "👁️ Who Read This Book / किसने पढ़ी"
             )
-        ) {
+        );
 
-            dislikeButton.classList.add(
-                "active"
+        const readersList = document.createElement("div");
+        readersList.className = "reader-list";
+
+        data.readers.forEach(function (idValue) {
+
+            readersList.appendChild(
+                createTextElement(
+                    "div",
+                    "reader-id-row",
+                    "👁️ " + idValue
+                )
             );
+        });
 
-        }
+        reader.appendChild(readersList);
 
-
-        likeButton.addEventListener(
-            "click",
-            function () {
-
-                toggleReaction(
-                    "like"
-                );
-
-            }
-        );
-
-
-        dislikeButton.addEventListener(
-            "click",
-            function () {
-
-                toggleReaction(
-                    "dislike"
-                );
-
-            }
-        );
-
-
-        reactionRow.appendChild(
-            likeButton
-        );
-
-        reactionRow.appendChild(
-            dislikeButton
-        );
+        /* COMMENT AREA */
 
         reader.appendChild(
-            reactionRow
+            createTextElement(
+                "h3",
+                "",
+                "💬 Comments & Feedback / टिप्पणी और प्रतिक्रिया"
+            )
         );
 
+        const commentForm = document.createElement("div");
+        commentForm.className = "comment-form";
 
-        /* =================================================
-           READER ID
-        ================================================== */
-
-        const readerInfo =
-            document.createElement(
-                "p"
-            );
-
-        readerInfo.className =
-            "book-meta";
-
-        readerInfo.innerHTML =
-            "👤 Your Reader ID: <strong>" +
-            escapeHTML(
-                readerId
-            ) +
-            "</strong>";
-
-        reader.appendChild(
-            readerInfo
-        );
-
-
-        /* =================================================
-           READER LIST
-        ================================================== */
-
-        const readersHeading =
-            document.createElement(
-                "h3"
-            );
-
-        readersHeading.textContent =
-            "👁️ Who Read This Book / किसने पढ़ी";
-
-        reader.appendChild(
-            readersHeading
-        );
-
-
-        const readersList =
-            document.createElement(
-                "div"
-            );
-
-        readersList.className =
-            "reader-list";
-
-
-        data.readers.forEach(
-            function (idValue) {
-
-                const row =
-                    document.createElement(
-                        "div"
-                    );
-
-                row.className =
-                    "reader-id-row";
-
-                row.textContent =
-                    "👁️ " +
-                    idValue;
-
-                readersList.appendChild(
-                    row
-                );
-
-            }
-        );
-
-
-        reader.appendChild(
-            readersList
-        );
-
-
-        /* =================================================
-           COMMENT AREA
-        ================================================== */
-
-        const commentHeading =
-            document.createElement(
-                "h3"
-            );
-
-        commentHeading.textContent =
-            "💬 Comments & Feedback / टिप्पणी और प्रतिक्रिया";
-
-        reader.appendChild(
-            commentHeading
-        );
-
-
-        const commentForm =
-            document.createElement(
-                "div"
-            );
-
-        commentForm.className =
-            "comment-form";
-
-
-        const commentInput =
-            document.createElement(
-                "textarea"
-            );
+        const commentInput = document.createElement("textarea");
 
         commentInput.placeholder =
-            "Write your comment or feedback here...
+            "Write your comment or feedback here...\n\nयहां अपनी टिप्पणी या प्रतिक्रिया लिखें...";
 
-यहां अपनी टिप्पणी या प्रतिक्रिया लिखें...";
+        const commentButton = document.createElement("button");
+        commentButton.type = "button";
+        commentButton.className = "library-btn";
+        commentButton.textContent = "💬 Submit Comment / टिप्पणी भेजें";
 
+        commentButton.addEventListener("click", function () {
 
-        const commentButton =
-            document.createElement(
-                "button"
-            );
+            addComment(commentInput.value);
+            commentInput.value = "";
+        });
 
-        commentButton.type =
-            "button";
+        commentForm.appendChild(commentInput);
+        commentForm.appendChild(commentButton);
 
-        commentButton.className =
-            "library-btn";
-
-        commentButton.textContent =
-            "💬 Submit Comment / टिप्पणी भेजें";
-
-
-        commentButton.addEventListener(
-            "click",
-            function () {
-
-                addComment(
-                    commentInput.value
-                );
-
-                commentInput.value =
-                    "";
-
-            }
-        );
-
-
-        commentForm.appendChild(
-            commentInput
-        );
-
-        commentForm.appendChild(
-            commentButton
-        );
-
-        reader.appendChild(
-            commentForm
-        );
-
+        reader.appendChild(commentForm);
 
         /* COMMENTS */
 
-        const commentsList =
-            document.createElement(
-                "div"
-            );
+        const commentsList = document.createElement("div");
+        commentsList.className = "comments-list";
+        commentsList.id = "comments-list";
 
-        commentsList.className =
-            "comments-list";
+        renderComments(data.comments, commentsList);
 
-        commentsList.id =
-            "comments-list";
+        reader.appendChild(commentsList);
 
-
-        renderComments(
-            data.comments,
-            commentsList
-        );
-
-
-        reader.appendChild(
-            commentsList
-        );
-
-
-        readerArea.style.display =
-            "block";
-
-        booksList.parentElement.style.display =
-            "none";
+        readerArea.style.display = "block";
+        booksList.parentElement.style.display = "none";
 
         window.scrollTo({
             top: 0,
             behavior: "smooth"
         });
-
     }
-
 
     /* =====================================================
        REACTION SYSTEM
     ====================================================== */
 
-    function toggleReaction(
-        type
-    ) {
+    function toggleReaction(type) {
 
         if (!currentBookId) return;
 
+        const data = getBookData(currentBookId);
 
-        const data =
-            getBookData(
-                currentBookId
-            );
-
-
-        const likes =
-            data.likes;
-
-        const dislikes =
-            data.dislikes;
-
+        const likes = data.likes;
+        const dislikes = data.dislikes;
 
         if (type === "like") {
 
-            const index =
-                likes.indexOf(
-                    readerId
-                );
-
+            const index = likes.indexOf(readerId);
 
             if (index >= 0) {
-
-                likes.splice(
-                    index,
-                    1
-                );
-
+                likes.splice(index, 1);
             } else {
+                likes.push(readerId);
 
-                likes.push(
-                    readerId
-                );
+                const dislikeIndex = dislikes.indexOf(readerId);
 
-
-                const dislikeIndex =
-                    dislikes.indexOf(
-                        readerId
-                    );
-
-
-                if (
-                    dislikeIndex >= 0
-                ) {
-
-                    dislikes.splice(
-                        dislikeIndex,
-                        1
-                    );
-
+                if (dislikeIndex >= 0) {
+                    dislikes.splice(dislikeIndex, 1);
                 }
-
             }
-
         }
-
 
         if (type === "dislike") {
 
-            const index =
-                dislikes.indexOf(
-                    readerId
-                );
-
+            const index = dislikes.indexOf(readerId);
 
             if (index >= 0) {
-
-                dislikes.splice(
-                    index,
-                    1
-                );
-
+                dislikes.splice(index, 1);
             } else {
+                dislikes.push(readerId);
 
-                dislikes.push(
-                    readerId
-                );
+                const likeIndex = likes.indexOf(readerId);
 
-
-                const likeIndex =
-                    likes.indexOf(
-                        readerId
-                    );
-
-
-                if (
-                    likeIndex >= 0
-                ) {
-
-                    likes.splice(
-                        likeIndex,
-                        1
-                    );
-
+                if (likeIndex >= 0) {
+                    likes.splice(likeIndex, 1);
                 }
-
             }
-
         }
 
-
         saveLibraryData();
-
-        openBook(
-            currentBookId
-        );
-
+        openBook(currentBookId);
     }
-
 
     /* =====================================================
        COMMENTS
     ====================================================== */
 
-    function addComment(
-        text
-    ) {
+    function addComment(text) {
 
-        const comment =
-            String(text || "")
-                .trim();
-
+        const comment = String(text || "").trim();
 
         if (!comment) {
-
-            alert(
-                "Please write a comment first."
-            );
-
+            alert("Please write a comment first.");
             return;
-
         }
-
 
         if (!currentBookId) return;
 
-
-        const data =
-            getBookData(
-                currentBookId
-            );
-
+        const data = getBookData(currentBookId);
 
         data.comments.push({
-
-            id:
-                Date.now().toString(),
-
-            readerId:
-                readerId,
-
-            text:
-                comment,
-
-            createdAt:
-                new Date().toISOString()
-
+            id: Date.now().toString(),
+            readerId: readerId,
+            text: comment,
+            createdAt: new Date().toISOString()
         });
 
-
         saveLibraryData();
-
-
-        openBook(
-            currentBookId
-        );
-
+        openBook(currentBookId);
     }
-
 
     /* =====================================================
        RENDER COMMENTS
     ====================================================== */
 
-    function renderComments(
-        comments,
-        container
-    ) {
+    function renderComments(comments, container) {
 
         container.innerHTML = "";
 
-
-        if (
-            !comments ||
-            !comments.length
-        ) {
-
-            const empty =
-                document.createElement(
-                    "div"
-                );
-
-            empty.className =
-                "empty-library";
-
-            empty.textContent =
-                "No comments yet. Be the first to respond.";
+        if (!comments || !comments.length) {
 
             container.appendChild(
-                empty
+                createTextElement(
+                    "div",
+                    "empty-library",
+                    "No comments yet. Be the first to respond."
+                )
             );
 
             return;
-
         }
 
+        comments.slice().reverse().forEach(function (comment) {
 
-        comments
-            .slice()
-            .reverse()
-            .forEach(
-                function (comment) {
+            const card = document.createElement("div");
+            card.className = "comment-card";
 
-                    const card =
-                        document.createElement(
-                            "div"
-                        );
-
-                    card.className =
-                        "comment-card";
-
-
-                    const who =
-                        document.createElement(
-                            "div"
-                        );
-
-                    who.className =
-                        "comment-reader";
-
-                    who.textContent =
-                        "👤 " +
-                        comment.readerId;
-
-                    card.appendChild(
-                        who
-                    );
-
-
-                    const text =
-                        document.createElement(
-                            "div"
-                        );
-
-                    text.className =
-                        "comment-text";
-
-                    text.textContent =
-                        comment.text;
-
-                    card.appendChild(
-                        text
-                    );
-
-
-                    const date =
-                        document.createElement(
-                            "div"
-                        );
-
-                    date.className =
-                        "comment-date";
-
-                    date.textContent =
-                        formatDate(
-                            comment.createdAt
-                        );
-
-                    card.appendChild(
-                        date
-                    );
-
-
-                    if (
-                        comment.readerId ===
-                        readerId
-                    ) {
-
-                        const deleteButton =
-                            document.createElement(
-                                "button"
-                            );
-
-                        deleteButton.type =
-                            "button";
-
-                        deleteButton.className =
-                            "library-btn danger";
-
-                        deleteButton.style.marginTop =
-                            "8px";
-
-                        deleteButton.textContent =
-                            "🗑️ Delete My Comment";
-
-
-                        deleteButton.addEventListener(
-                            "click",
-                            function () {
-
-                                deleteComment(
-                                    comment.id
-                                );
-
-                            }
-                        );
-
-
-                        card.appendChild(
-                            deleteButton
-                        );
-
-                    }
-
-
-                    container.appendChild(
-                        card
-                    );
-
-                }
+            card.appendChild(
+                createTextElement(
+                    "div",
+                    "comment-reader",
+                    "👤 " + (comment.readerId || "Reader")
+                )
             );
 
-    }
+            card.appendChild(
+                createTextElement(
+                    "div",
+                    "comment-text",
+                    comment.text
+                )
+            );
 
+            card.appendChild(
+                createTextElement(
+                    "div",
+                    "comment-date",
+                    formatDate(comment.createdAt)
+                )
+            );
+
+            if (comment.readerId === readerId) {
+
+                const deleteButton = document.createElement("button");
+
+                deleteButton.type = "button";
+                deleteButton.className = "library-btn danger";
+                deleteButton.style.marginTop = "8px";
+                deleteButton.textContent = "🗑️ Delete My Comment";
+
+                deleteButton.addEventListener("click", function () {
+                    deleteComment(comment.id);
+                });
+
+                card.appendChild(deleteButton);
+            }
+
+            container.appendChild(card);
+        });
+    }
 
     /* =====================================================
        DELETE OWN COMMENT
     ====================================================== */
 
-    function deleteComment(
-        commentId
-    ) {
+    function deleteComment(commentId) {
 
         if (!currentBookId) return;
 
+        const data = getBookData(currentBookId);
 
-        const data =
-            getBookData(
-                currentBookId
-            );
-
-
-        const comment =
-            data.comments.find(
-                function (item) {
-
-                    return (
-                        item.id ===
-                        commentId
-                    );
-
-                }
-            );
-
+        const comment = data.comments.find(function (item) {
+            return item.id === commentId;
+        });
 
         if (!comment) return;
 
-
-        if (
-            comment.readerId !==
-            readerId
-        ) {
-
-            alert(
-                "You can delete only your own comment."
-            );
-
+        if (comment.readerId !== readerId) {
+            alert("You can delete only your own comment.");
             return;
-
         }
 
-
-        const confirmed =
-            confirm(
-                "Delete your comment?\n\n" +
-                "अपनी टिप्पणी मिटानी है?"
-            );
-
+        const confirmed = confirm(
+            "Delete your comment?\n\nअपनी टिप्पणी मिटानी है?"
+        );
 
         if (!confirmed) return;
 
-
-        data.comments =
-            data.comments.filter(
-                function (item) {
-
-                    return (
-                        item.id !==
-                        commentId
-                    );
-
-                }
-            );
-
+        data.comments = data.comments.filter(function (item) {
+            return item.id !== commentId;
+        });
 
         saveLibraryData();
-
-
-        openBook(
-            currentBookId
-        );
-
+        openBook(currentBookId);
     }
-
 
     /* =====================================================
        SEARCH
     ====================================================== */
 
     function searchBooks() {
-
-        renderBooks(
-            searchInput.value
-        );
-
+        renderBooks(searchInput.value);
     }
 
+    searchButton.addEventListener("click", searchBooks);
 
-    searchButton.addEventListener(
-        "click",
-        searchBooks
-    );
+    searchInput.addEventListener("input", searchBooks);
 
+    searchInput.addEventListener("keydown", function (event) {
 
-    searchInput.addEventListener(
-        "input",
-        searchBooks
-    );
-
-
-    searchInput.addEventListener(
-        "keydown",
-        function (event) {
-
-            if (
-                event.key ===
-                "Enter"
-            ) {
-
-                event.preventDefault();
-
-                searchBooks();
-
-            }
-
+        if (event.key === "Enter") {
+            event.preventDefault();
+            searchBooks();
         }
-    );
-
+    });
 
     /* =====================================================
        CLOSE READER
     ====================================================== */
 
-    closeReader.addEventListener(
-        "click",
-        function () {
+    closeReader.addEventListener("click", function () {
 
-            readerArea.style.display =
-                "none";
+        readerArea.style.display = "none";
+        booksList.parentElement.style.display = "block";
 
-            booksList.parentElement.style.display =
-                "block";
+        currentBookId = "";
 
-            currentBookId =
-                "";
-
-            window.scrollTo({
-                top: 0,
-                behavior: "smooth"
-            });
-
-        }
-    );
-
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    });
 
     /* =====================================================
        DATE
     ====================================================== */
 
-    function formatDate(
-        value
-    ) {
+    function formatDate(value) {
 
         if (!value) return "";
 
         try {
-
-            return new Date(
-                value
-            ).toLocaleString();
-
+            return new Date(value).toLocaleString();
         } catch (error) {
-
             return "";
-
         }
-
     }
-
-
-    /* =====================================================
-       HTML ESCAPE
-    ====================================================== */
-
-    function escapeHTML(
-        value
-    ) {
-
-        return String(
-            value || ""
-        )
-        .replace(
-            /&/g,
-            "&amp;"
-        )
-        .replace(
-            /</g,
-            "&lt;"
-        )
-        .replace(
-            />/g,
-            "&gt;"
-        )
-        .replace(
-            /"/g,
-            "&quot;"
-        )
-        .replace(
-            /'/g,
-            "&#039;"
-        );
-
-    }
-
 
     /* =====================================================
        START
     ====================================================== */
 
     loadBooks();
-
     loadLibraryData();
-
     renderBooks();
-
 
     /* =====================================================
        OPEN BOOK FROM URL
-       Example:
-       library.html?book=BOOK_ID
+       Supports:
+       ?book=BOOK_ID
+       ?code=BOOK_CODE
+       ?id=BOOK_ID
     ====================================================== */
 
-    const params =
-        new URLSearchParams(
-            window.location.search
-        );
+    const params = new URLSearchParams(window.location.search);
 
     const urlBook =
-        params.get("book");
-
+        params.get("book") ||
+        params.get("code") ||
+        params.get("id");
 
     if (urlBook) {
 
-        const exists =
-            books.some(
-                function (book) {
+        const matchingBook = findBook(urlBook);
 
-                    return String(
-                        book.id
-                    ) === String(
-                        urlBook
-                    );
-
-                }
-            );
-
-
-        if (exists) {
-
-            openBook(
-                urlBook
-            );
-
+        if (matchingBook) {
+            openBook(getBookKey(matchingBook));
         }
-
     }
 
-
 })();
-
 </script>
 
-
-<!-- =========================================================
-     EXISTING ALON HISTORYVERSE SYSTEM
-========================================================== -->
+<!-- EXISTING ALON HISTORYVERSE SYSTEM -->
 
 <script src="../jss/core.js"></script>
-
 <script src="../jss/system.js"></script>
-
 <script src="../jss/data.js"></script>
-
 <script src="../jss/library-engine.js"></script>
 
-
 </body>
-
 </html>
