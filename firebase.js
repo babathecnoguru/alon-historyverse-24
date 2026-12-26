@@ -1,4 +1,3 @@
-
 /* =========================================================
    ALON HISTORYVERSE 24
    FIREBASE INTEGRATION ENGINE
@@ -14,9 +13,6 @@
    - Article helpers
    - Admin custom-claim verification
 
-   IMPORTANT:
-   Insert the real Firebase Web App configuration below.
-   Enforce all permissions using Firebase Security Rules.
    ========================================================= */
 
 (function () {
@@ -31,20 +27,16 @@
 
     /* =====================================================
        FIREBASE CONFIGURATION
-
-       Get these values from:
-       Firebase Console > Project settings > Your apps
-
-       Do not insert service-account private keys here.
     ====================================================== */
 
     const FIREBASE_CONFIG = {
-        apiKey: "",
-        authDomain: "",
-        projectId: "",
-        storageBucket: "",
-        messagingSenderId: "",
-        appId: ""
+        apiKey: "AIzaSyBkEiov0XvwH21EYK0uHsGJpw0N8MJsKDU",
+        authDomain: "historyverse-fc8bb.firebaseapp.com",
+        projectId: "historyverse-fc8bb",
+        storageBucket: "historyverse-fc8bb.firebasestorage.app",
+        messagingSenderId: "58083565776",
+        appId: "1:58083565776:web:eade31c7153861b966bed5",
+        measurementId: "G-Y8C3ZTNVFE"
     };
 
     /* =====================================================
@@ -1035,9 +1027,6 @@
 
     /* =====================================================
        ARTICLE HELPERS
-
-       Firestore rules must restrict who may create,
-       update and delete articles.
     ====================================================== */
 
     async function saveArticle(article) {
@@ -1203,8 +1192,6 @@
 
     /* =====================================================
        PUBLIC API
-
-       Existing API names are preserved.
     ====================================================== */
 
     const API = {
@@ -1260,9 +1247,6 @@
 
     /* =====================================================
        AUTO INITIALIZATION
-
-       Missing configuration does not permanently block
-       a later call to initialize(realConfig).
     ====================================================== */
 
     function autoInitialize() {
