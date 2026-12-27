@@ -1,0 +1,31 @@
+
+# =========================================================
+# ALON HISTORYVERSE 24
+# BOOK TREE API CONFIGURATION
+# Creator: Baba Thecno Guru
+# Version: 1.0.0
+# =========================================================
+
+name = "alon-historyverse-24-book-tree-api"
+
+main = "book-tree-api/worker.js"
+
+compatibility_date = "2026-12-27"
+
+workers_dev = true
+
+account_id = "ab5ad632446a1fccded09bbcbf2d45c1"
+
+# =========================================================
+# D1 DATABASE CONNECTION
+# =========================================================
+
+[[d1_databases]]
+
+binding = "DB"
+
+database_name = "alon-historyverse-24-book-tree-db"
+
+database_id = "06c291cb-e765-44d9-980c-dbd75cc05eb5"
+
+migrations_dir = "book-tree-api/migrations"
