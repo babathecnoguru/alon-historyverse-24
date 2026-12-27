@@ -1,0 +1,30 @@
+
+name: Deploy Book Tree API
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'book-tree-api/**'
+      - 'wrangler-book-tree.toml'
+      - '.github/workflows/deploy-book-tree.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Deploy Book Tree Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          command: deploy --config wrangler-book-tree.toml
