@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -46,9 +47,7 @@ body {
     color:var(--gold-light);
     font-weight:bold;
 }
-button,a {
-    cursor:pointer;
-}
+button,a {cursor:pointer}
 .btn {
     border:1px solid var(--border);
     background:rgba(255,255,255,.04);
@@ -66,6 +65,10 @@ button,a {
 .btn.danger {
     border-color:#a94b4b;
     color:#ffaaaa;
+}
+.btn:disabled {
+    opacity:.55;
+    cursor:not-allowed;
 }
 .panel {
     background:var(--panel);
@@ -109,12 +112,6 @@ textarea {
 input:focus,select:focus,textarea:focus {
     border-color:var(--gold);
 }
-.actions {
-    display:flex;
-    flex-wrap:wrap;
-    gap:8px;
-    margin-top:14px;
-}
 .chapter {
     border:1px solid var(--border);
     border-radius:12px;
@@ -142,9 +139,20 @@ input:focus,select:focus,textarea:focus {
     background:rgba(255,255,255,.025);
     min-width:0;
 }
-.book-card h3 {margin:0 0 8px;overflow-wrap:anywhere}
-.book-meta {font-size:12px;color:var(--muted);line-height:1.7}
-.book-card p {line-height:1.5;overflow-wrap:anywhere}
+.book-card h3 {
+    margin:0 0 8px;
+    overflow-wrap:anywhere;
+}
+.book-meta {
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.7;
+    overflow-wrap:anywhere;
+}
+.book-card p {
+    line-height:1.5;
+    overflow-wrap:anywhere;
+}
 .preview-media {
     max-width:100%;
     max-height:220px;
@@ -159,6 +167,7 @@ input:focus,select:focus,textarea:focus {
     border:1px solid var(--border);
     border-radius:10px;
     line-height:1.5;
+    overflow-wrap:anywhere;
 }
 .notice.show {display:block}
 .section-title {
@@ -178,6 +187,15 @@ input:focus,select:focus,textarea:focus {
     border-radius:12px;
     text-align:center;
     color:var(--muted);
+    grid-column:1/-1;
+}
+.status {
+    display:inline-block;
+    padding:5px 9px;
+    border:1px solid var(--border);
+    border-radius:20px;
+    font-size:12px;
+    margin-top:8px;
 }
 .footer {
     text-align:center;
@@ -209,10 +227,14 @@ input:focus,select:focus,textarea:focus {
 <section class="panel">
     <h1>Book Manager</h1>
     <p class="muted">
-        Create and manage educational books, subjects,
-        topics and chapters in ALON HISTORYVERSE 24.
+        Create educational books and submit them to the
+        independent Book Tree database.
+        Admin approval is required before public publishing.
     </p>
     <div id="notice" class="notice" role="status"></div>
+    <div id="apiStatus" class="notice show" role="status">
+        Connecting to Book Tree API...
+    </div>
 </section>
 
 <section class="panel" id="editorPanel">
@@ -226,7 +248,7 @@ input:focus,select:focus,textarea:focus {
 
             <div class="field">
                 <label for="bookTitle">Book Title *</label>
-                <input id="bookTitle" maxlength="180" required
+                <input id="bookTitle" maxlength="200" required
                     placeholder="Enter book title">
             </div>
 
@@ -237,8 +259,8 @@ input:focus,select:focus,textarea:focus {
             </div>
 
             <div class="field">
-                <label for="bookDepartment">Department *</label>
-                <select id="bookDepartment" required>
+                <label for="bookDepartment">Department (reference only)</label>
+                <select id="bookDepartment">
                     <option value="">Select Department</option>
                     <option>Education</option>
                     <option>History & Civilizations</option>
@@ -252,6 +274,9 @@ input:focus,select:focus,textarea:focus {
                     <option>Science</option>
                     <option>Other</option>
                 </select>
+                <small class="muted">
+                    Department is not yet a separate field in the API database.
+                </small>
             </div>
 
             <div class="field">
@@ -261,63 +286,57 @@ input:focus,select:focus,textarea:focus {
             </div>
 
             <div class="field">
-                <label for="bookTopic">Topic</label>
-                <input id="bookTopic" maxlength="120"
+                <label for="bookTopic">Topic *</label>
+                <input id="bookTopic" maxlength="120" required
                     placeholder="Example: Physics">
             </div>
 
             <div class="field">
-                <label for="bookLevel">Learning Level</label>
-                <select id="bookLevel">
-                    <option>Beginner</option>
-                    <option>Intermediate</option>
-                    <option>Advanced</option>
-                    <option>All Levels</option>
+                <label for="bookLevel">Learning Level *</label>
+                <select id="bookLevel" required>
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                    <option value="All Levels">All Levels</option>
                 </select>
             </div>
 
             <div class="field full">
-                <label for="bookDescription">Book Description</label>
-                <textarea id="bookDescription" maxlength="3000"
-                    placeholder="Describe this book"></textarea>
+                <label for="bookDescription">Short Description</label>
+                <textarea id="bookDescription" maxlength="2000"
+                    placeholder="Describe what readers will learn from this book"></textarea>
             </div>
 
-            <div class="field">
-                <label for="bookImage">Book Image</label>
-                <input type="file" id="bookImage"
-                    accept="image/jpeg,image/png,image/webp">
-                <small class="muted">Maximum 1 MB for this local version.</small>
+            <div class="field full">
+                <label for="bookCoverUrl">Book Cover Image URL (HTTPS)</label>
+                <input id="bookCoverUrl" type="url" maxlength="1000"
+                    placeholder="https://example.com/book-cover.jpg">
+                <small class="muted">
+                    API currently accepts an HTTPS image URL, not local file uploads.
+                </small>
                 <img id="imagePreview" class="preview-media"
-                    alt="Book image preview" hidden>
-            </div>
-
-            <div class="field">
-                <label for="bookVideo">Book Video</label>
-                <input type="file" id="bookVideo"
-                    accept="video/mp4,video/webm">
-                <small class="muted">Maximum 3 MB for this local version.</small>
-                <video id="videoPreview" class="preview-media"
-                    controls hidden></video>
+                    alt="Book cover preview" hidden>
             </div>
 
         </div>
 
         <div class="section-title">
             <h2>📖 Book Chapters</h2>
-            <button type="button" class="btn primary"
-                id="addChapterBtn">+ Add Chapter</button>
+            <button type="button" class="btn primary" id="addChapterBtn">
+                + Add Chapter
+            </button>
         </div>
 
         <p class="muted">
-            Add each chapter separately. Chapter content can contain
-            ordinary text and paragraphs.
+            Add each chapter separately. Enter a chapter title
+            and its educational content.
         </p>
 
         <div id="chaptersContainer"></div>
 
         <div class="actions">
             <button class="btn primary" type="submit" id="saveBtn">
-                Save Book
+                Submit for Admin Approval
             </button>
             <button class="btn" type="button" id="resetBtn">
                 Clear Form
@@ -328,9 +347,31 @@ input:focus,select:focus,textarea:focus {
 
 <section class="panel">
     <div class="section-title">
-        <h2>📚 Saved Books</h2>
-        <span class="count" id="bookCount">0 Books</span>
+        <h2>🌐 My Book Tree Submissions</h2>
+        <span class="count" id="apiBookCount">0 Books</span>
     </div>
+
+    <p class="muted">
+        These books are saved in the Book Tree database.
+        Pending books are visible to their owner and Admin.
+        Published books become available after Admin approval.
+    </p>
+
+    <div id="apiBooksList" class="book-list">
+        <div class="empty">Login to load your Book Tree submissions.</div>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="section-title">
+        <h2>📚 Legacy Local Books</h2>
+        <span class="count" id="legacyBookCount">0 Books</span>
+    </div>
+
+    <p class="muted">
+        Older books stored in this browser are shown here separately.
+        They are not automatically uploaded or deleted.
+    </p>
 
     <div class="field">
         <label for="bookSearch">Search Books</label>
@@ -346,64 +387,56 @@ input:focus,select:focus,textarea:focus {
     <br>
     Created by Baba Thecno Guru
     <br>
-    Local Book Manager — API connection will be added in a later phase.
+    Independent Book Tree API • Admin approval enabled
 </footer>
 
 </main>
+
+<!-- Firebase must load before the Book Tree authentication bridge. -->
+<script src="./firebase.js"></script>
+<script src="./book-tree-auth.js"></script>
 
 <script>
 "use strict";
 
 /* =========================================================
    ALON HISTORYVERSE 24
-   BOOK MANAGER
-   Local compatibility version
+   BOOK MANAGER + BOOK TREE API
+   Legacy local records are preserved separately.
 ========================================================= */
+
+const API_BASE =
+    "https://alon-historyverse-24-book-tree-api.bthecnoguru.workers.dev";
 
 const STORAGE_KEYS = [
     "alon_historyverse_24_books",
     "ALON_HISTORYVERSE_BOOKS"
 ];
 
-const MAX_IMAGE_SIZE = 1024 * 1024;
-const MAX_VIDEO_SIZE = 3 * 1024 * 1024;
-
 const $ = id => document.getElementById(id);
 
-let books = [];
-let editingId = null;
+let apiBooks = [];
+let legacyBooks = [];
 let chapterCounter = 0;
-let imageData = "";
-let videoData = "";
-
-function readStorage(key) {
-    try {
-        const value = JSON.parse(localStorage.getItem(key) || "[]");
-        return Array.isArray(value) ? value : [];
-    } catch (error) {
-        console.warn("Storage read error:", key, error);
-        return [];
-    }
-}
-
-function createId() {
-    if (crypto && typeof crypto.randomUUID === "function") {
-        return "AH24-" + crypto.randomUUID();
-    }
-    return "AH24-" + Date.now() + "-" +
-        Math.random().toString(36).slice(2, 10);
-}
-
-function createCode() {
-    return "AH24-BOOK-" + Date.now().toString(36).toUpperCase();
-}
+let editingRemoteId = null;
+let apiBusy = false;
+let authEventBound = false;
 
 function showNotice(message, isError = false) {
     const box = $("notice");
     box.textContent = message;
     box.style.borderColor = isError ? "#a94b4b" : "";
+    box.style.color = isError ? "#ffaaaa" : "";
     box.classList.add("show");
     window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function setApiStatus(message, isError = false) {
+    const box = $("apiStatus");
+    box.textContent = message;
+    box.style.borderColor = isError ? "#a94b4b" : "";
+    box.style.color = isError ? "#ffaaaa" : "";
+    box.classList.add("show");
 }
 
 function escapeHTML(value) {
@@ -416,75 +449,74 @@ function escapeHTML(value) {
     })[char]);
 }
 
-/* Normalize records from the two existing storage keys. */
-function normalizeBook(book) {
-    const id = String(book.id || createId());
-    const code = String(book.code || id);
-
-    let chapters = Array.isArray(book.chapters)
-        ? book.chapters.map((chapter, index) => ({
-            title: String(chapter.title || `Chapter ${index + 1}`),
-            content: String(chapter.content || "")
-        }))
-        : [];
-
-    if (!chapters.length && book.content) {
-        chapters = [{
-            title:"Chapter 1",
-            content:String(book.content)
-        }];
+function readStorage(key) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(value) ? value : [];
+    } catch (error) {
+        console.warn("Legacy storage read error:", key, error);
+        return [];
     }
-
-    return {
-        ...book,
-        id,
-        code,
-        title:String(book.title || book.name || "Untitled Book"),
-        author:String(book.author || ""),
-        department:String(book.department || book.category || ""),
-        subject:String(book.subject || ""),
-        topic:String(book.topic || ""),
-        level:String(book.level || "Beginner"),
-        description:String(book.description || ""),
-        image:String(book.image || ""),
-        video:String(book.video || ""),
-        chapters
-    };
 }
 
-function loadBooks() {
-    const primary = readStorage(STORAGE_KEYS[0]);
-    const secondary = readStorage(STORAGE_KEYS[1]);
-    const combined = [...primary];
+/* Legacy records are only read. This page does not overwrite them. */
+function loadLegacyBooks() {
+    const first = readStorage(STORAGE_KEYS[0]);
+    const second = readStorage(STORAGE_KEYS[1]);
+    const combined = [...first];
 
-    secondary.forEach(book => {
+    second.forEach(book => {
         const id = String(book.id || "");
         if (!combined.some(item => String(item.id || "") === id)) {
             combined.push(book);
         }
     });
 
-    books = combined.map(normalizeBook);
+    legacyBooks = combined.map(book => {
+        const chapters = Array.isArray(book.chapters)
+            ? book.chapters
+            : (book.content ? [{
+                title:"Chapter 1",
+                content:String(book.content)
+            }] : []);
+
+        return {
+            ...book,
+            title:String(book.title || book.name || "Untitled Book"),
+            author:String(book.author || ""),
+            department:String(book.department || book.category || ""),
+            subject:String(book.subject || ""),
+            topic:String(book.topic || ""),
+            description:String(book.description || ""),
+            code:String(book.code || book.id || ""),
+            image:String(book.image || ""),
+            video:String(book.video || ""),
+            chapters
+        };
+    });
 }
 
-function saveBooks() {
-    try {
-        const serialized = JSON.stringify(books);
-        localStorage.setItem(STORAGE_KEYS[0], serialized);
-        localStorage.setItem(STORAGE_KEYS[1], serialized);
-        return true;
-    } catch (error) {
-        console.error("Book storage failed:", error);
-        showNotice(
-            "Storage limit reached. Large media files may be too big. Remove a large file and try again.",
-            true
-        );
-        return false;
+/* API bridge */
+function getAuth() {
+    return window.ALON_BOOK_TREE_AUTH || null;
+}
+
+async function apiRequest(path, options = {}) {
+    const auth = getAuth();
+
+    if (!auth || !auth.isReady()) {
+        throw new Error("Firebase authentication is not ready. Please wait and try again.");
     }
+
+    if (!auth.isLoggedIn()) {
+        throw new Error("Please login before using Book Manager.");
+    }
+
+    return auth.request(path, options);
 }
 
-/* Chapters */
-function addChapter(title = "", content = "") {
+/* Chapter editor */
+function addChapter(title = "", content = "", locked = false) {
     chapterCounter++;
 
     const wrapper = document.createElement("section");
@@ -493,25 +525,27 @@ function addChapter(title = "", content = "") {
     const heading = document.createElement("div");
     heading.className = "chapter-head";
 
-    const titleText = document.createElement("h3");
-    titleText.textContent = `Chapter ${chapterCounter}`;
+    const headingText = document.createElement("h3");
+    headingText.textContent = "Chapter " + chapterCounter;
 
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "btn danger";
     remove.textContent = "Remove";
+    remove.disabled = locked;
+
     remove.addEventListener("click", () => {
         wrapper.remove();
         renumberChapters();
     });
 
-    heading.append(titleText, remove);
+    heading.append(headingText, remove);
 
     const titleField = document.createElement("div");
     titleField.className = "field";
 
     const titleLabel = document.createElement("label");
-    titleLabel.textContent = "Chapter Title";
+    titleLabel.textContent = "Chapter Title *";
 
     const titleInput = document.createElement("input");
     titleInput.className = "chapter-title-input";
@@ -519,6 +553,7 @@ function addChapter(title = "", content = "") {
     titleInput.required = true;
     titleInput.placeholder = "Enter chapter title";
     titleInput.value = title;
+    titleInput.disabled = locked;
 
     titleField.append(titleLabel, titleInput);
 
@@ -533,254 +568,444 @@ function addChapter(title = "", content = "") {
     contentInput.maxLength = 100000;
     contentInput.placeholder = "Write chapter content here...";
     contentInput.value = content;
+    contentInput.disabled = locked;
 
     contentField.append(contentLabel, contentInput);
+
     wrapper.append(heading, titleField, contentField);
     $("chaptersContainer").appendChild(wrapper);
 }
 
 function renumberChapters() {
-    const all = $("chaptersContainer").querySelectorAll(".chapter");
-    all.forEach((chapter, index) => {
+    const chapters = $("chaptersContainer").querySelectorAll(".chapter");
+
+    chapters.forEach((chapter, index) => {
         chapter.querySelector("h3").textContent =
-            `Chapter ${index + 1}`;
+            "Chapter " + (index + 1);
     });
-    chapterCounter = all.length;
+
+    chapterCounter = chapters.length;
 }
 
 function collectChapters() {
-    const nodes = [...$("chaptersContainer").querySelectorAll(".chapter")];
-
-    return nodes.map((node, index) => ({
-        title:node.querySelector(".chapter-title-input").value.trim()
-            || `Chapter ${index + 1}`,
-        content:node.querySelector(".chapter-content-input").value.trim()
-    }));
+    return [...$("chaptersContainer").querySelectorAll(".chapter")]
+        .map((node, index) => ({
+            title:node.querySelector(".chapter-title-input").value.trim()
+                || "Chapter " + (index + 1),
+            content:node.querySelector(".chapter-content-input").value.trim()
+        }));
 }
 
-/* File handling */
-function readFile(file, maxSize, type) {
-    return new Promise((resolve, reject) => {
-        if (!file) return resolve("");
-
-        if (file.size > maxSize) {
-            reject(new Error(`${type} file is larger than the allowed limit.`));
-            return;
-        }
-
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ""));
-        reader.onerror = () => reject(new Error(`${type} file could not be read.`));
-        reader.readAsDataURL(file);
-    });
-}
-
-$("bookImage").addEventListener("change", async event => {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    try {
-        imageData = await readFile(file, MAX_IMAGE_SIZE, "Image");
-        $("imagePreview").src = imageData;
-        $("imagePreview").hidden = false;
-    } catch (error) {
-        event.target.value = "";
-        showNotice(error.message, true);
-    }
-});
-
-$("bookVideo").addEventListener("change", async event => {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    try {
-        videoData = await readFile(file, MAX_VIDEO_SIZE, "Video");
-        $("videoPreview").src = videoData;
-        $("videoPreview").hidden = false;
-    } catch (error) {
-        event.target.value = "";
-        showNotice(error.message, true);
-    }
-});
-
-/* Reset editor */
+/* Form */
 function resetForm() {
     $("bookForm").reset();
     $("chaptersContainer").innerHTML = "";
+
     $("imagePreview").removeAttribute("src");
     $("imagePreview").hidden = true;
-    $("videoPreview").removeAttribute("src");
-    $("videoPreview").hidden = true;
 
-    imageData = "";
-    videoData = "";
-    editingId = null;
     chapterCounter = 0;
+    editingRemoteId = null;
 
     $("formHeading").textContent = "➕ Create New Book";
     $("editStatus").textContent = "New Book";
-    $("saveBtn").textContent = "Save Book";
+    $("saveBtn").textContent = "Submit for Admin Approval";
+
+    $("bookTitle").disabled = false;
+    $("bookAuthor").disabled = false;
+    $("bookSubject").disabled = false;
+    $("bookTopic").disabled = false;
+    $("bookLevel").disabled = false;
+    $("bookDescription").disabled = false;
+    $("bookCoverUrl").disabled = false;
+    $("addChapterBtn").disabled = false;
 
     addChapter();
 }
 
-function getFormBook() {
+function getFormPayload() {
     const title = $("bookTitle").value.trim();
-    const department = $("bookDepartment").value.trim();
+    const author = $("bookAuthor").value.trim();
     const subject = $("bookSubject").value.trim();
+    const topic = $("bookTopic").value.trim();
+    const level = $("bookLevel").value.trim();
+    const description = $("bookDescription").value.trim();
+    const coverImage = $("bookCoverUrl").value.trim();
 
-    if (!title || !department || !subject) {
-        throw new Error("Book Title, Department and Subject are required.");
+    if (!title || !subject || !topic || !level) {
+        throw new Error("Book Title, Subject, Topic and Learning Level are required.");
+    }
+
+    if (coverImage) {
+        let parsed;
+        try {
+            parsed = new URL(coverImage);
+        } catch (error) {
+            throw new Error("Please enter a valid HTTPS cover image URL.");
+        }
+
+        if (parsed.protocol !== "https:") {
+            throw new Error("Book cover image URL must use HTTPS.");
+        }
     }
 
     const chapters = collectChapters();
 
-    if (!chapters.length) {
+    if (!editingRemoteId && !chapters.length) {
         throw new Error("Please add at least one chapter.");
     }
 
-    if (chapters.some(chapter => !chapter.title)) {
+    if (!editingRemoteId && chapters.some(chapter => !chapter.title)) {
         throw new Error("Every chapter must have a title.");
     }
 
-    const previous = editingId
-        ? books.find(book => book.id === editingId)
-        : null;
-
-    const id = previous?.id || createId();
-    const code = previous?.code || createCode();
-
-    return {
-        ...(previous || {}),
-        id,
-        code,
+    const payload = {
         title,
-        author:$("bookAuthor").value.trim(),
-        department,
+        author,
         subject,
-        topic:$("bookTopic").value.trim(),
-        level:$("bookLevel").value,
-        category:department,
-        description:$("bookDescription").value.trim(),
-        image:imageData || previous?.image || "",
-        video:videoData || previous?.video || "",
-        chapters,
-        content:chapters.map(chapter => chapter.content).join("\n\n"),
-        updatedAt:new Date().toISOString(),
-        createdAt:previous?.createdAt || new Date().toISOString()
+        topic,
+        learning_level:level,
+        short_description:description,
+        cover_image:coverImage
     };
+
+    if (!editingRemoteId) {
+        payload.chapters = chapters;
+    }
+
+    return payload;
 }
 
-/* Save */
-$("bookForm").addEventListener("submit", event => {
-    event.preventDefault();
+/* API book list */
+function getBookValue(book, snake, camel) {
+    return book[snake] ?? book[camel] ?? "";
+}
+
+function getBookStatus(status) {
+    const value = String(status || "pending").toLowerCase();
+
+    if (value === "published") return "Published";
+    if (value === "rejected") return "Rejected";
+
+    return "Pending Admin Approval";
+}
+
+async function loadApiBooks() {
+    const auth = getAuth();
+
+    if (!auth || !auth.isReady()) {
+        setApiStatus("Waiting for Firebase authentication...");
+        renderApiBooks();
+        return;
+    }
+
+    if (!auth.isLoggedIn()) {
+        apiBooks = [];
+        setApiStatus("Please login above to load your Book Tree submissions.");
+        renderApiBooks();
+        return;
+    }
+
+    setApiStatus("Loading your Book Tree submissions...");
 
     try {
-        const record = getFormBook();
+        const result = await apiRequest("api/my/books");
 
-        if (editingId) {
-            const index = books.findIndex(book => book.id === editingId);
-            if (index < 0) throw new Error("Book record could not be found.");
-            books[index] = record;
-        } else {
-            books.unshift(record);
-        }
+        apiBooks = Array.isArray(result.books)
+            ? result.books
+            : [];
 
-        if (!saveBooks()) return;
-
-        showNotice(editingId
-            ? "Book updated successfully."
-            : "New book saved successfully."
-        );
-
-        renderBooks();
-        resetForm();
+        setApiStatus("Connected. Your Book Tree database records are loaded.");
+        renderApiBooks();
 
     } catch (error) {
-        showNotice(error.message || "Book could not be saved.", true);
+        setApiStatus("Book Tree API error: " + error.message, true);
+        renderApiBooks();
     }
-});
+}
 
-/* Edit */
-function editBook(id) {
-    const book = books.find(item => item.id === id);
-    if (!book) return;
+function renderApiBooks() {
+    const list = $("apiBooksList");
+    const query = $("bookSearch").value.trim().toLowerCase();
 
-    editingId = id;
+    $("apiBookCount").textContent = apiBooks.length + " Books";
+    list.innerHTML = "";
 
-    $("bookTitle").value = book.title;
-    $("bookAuthor").value = book.author;
-    $("bookDepartment").value = book.department;
-    $("bookSubject").value = book.subject;
-    $("bookTopic").value = book.topic;
-    $("bookLevel").value = book.level;
-    $("bookDescription").value = book.description;
+    const auth = getAuth();
 
-    imageData = book.image || "";
-    videoData = book.video || "";
+    if (!auth || !auth.isLoggedIn()) {
+        list.innerHTML =
+            '<div class="empty">Login to view your personal Book Tree submissions.</div>';
+        return;
+    }
 
-    $("imagePreview").src = imageData;
-    $("imagePreview").hidden = !imageData;
+    const filtered = apiBooks.filter(book => {
+        const searchable = [
+            book.title,
+            book.author,
+            book.subject,
+            book.topic,
+            book.short_description,
+            book.book_code,
+            book.status
+        ].join(" ").toLowerCase();
 
-    $("videoPreview").src = videoData;
-    $("videoPreview").hidden = !videoData;
+        return searchable.includes(query);
+    });
+
+    if (!filtered.length) {
+        list.innerHTML =
+            '<div class="empty">' +
+            (apiBooks.length
+                ? "No matching Book Tree books found."
+                : "You have not submitted any books yet.") +
+            '</div>';
+        return;
+    }
+
+    filtered.forEach(book => {
+        const card = document.createElement("article");
+        card.className = "book-card";
+
+        const title = document.createElement("h3");
+        title.textContent = book.title || "Untitled Book";
+
+        const meta = document.createElement("div");
+        meta.className = "book-meta";
+        meta.textContent = [
+            book.author,
+            book.subject,
+            book.topic,
+            book.learning_level
+        ].filter(Boolean).join(" • ");
+
+        const description = document.createElement("p");
+        description.textContent =
+            book.short_description || "No description provided.";
+
+        const code = document.createElement("div");
+        code.className = "book-meta";
+        code.textContent =
+            "Book Code: " + (book.book_code || book.id || "—");
+
+        const status = document.createElement("div");
+        status.className = "status";
+        status.textContent = "Status: " + getBookStatus(book.status);
+
+        card.append(title, meta, description, code, status);
+
+        if (book.cover_image) {
+            const image = document.createElement("img");
+            image.className = "preview-media";
+            image.src = book.cover_image;
+            image.alt = "Book cover";
+            image.loading = "lazy";
+            card.appendChild(image);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "btn";
+        edit.textContent = "Edit Details";
+        edit.addEventListener("click", () => editRemoteBook(book));
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "btn danger";
+        remove.textContent = "Delete";
+        remove.addEventListener("click", () => deleteRemoteBook(book));
+
+        actions.append(edit, remove);
+        card.appendChild(actions);
+        list.appendChild(card);
+    });
+}
+
+/* Edit API book details.
+   Chapters are not sent during an edit, so the server keeps them unchanged. */
+function editRemoteBook(book) {
+    editingRemoteId = String(book.id);
+
+    $("bookTitle").value = book.title || "";
+    $("bookAuthor").value = book.author || "";
+    $("bookDepartment").value = "";
+    $("bookSubject").value = book.subject || "";
+    $("bookTopic").value = book.topic || "";
+    $("bookLevel").value = book.learning_level || "Beginner";
+    $("bookDescription").value = book.short_description || "";
+    $("bookCoverUrl").value = book.cover_image || "";
+
+    $("imagePreview").src = book.cover_image || "";
+    $("imagePreview").hidden = !book.cover_image;
 
     $("chaptersContainer").innerHTML = "";
     chapterCounter = 0;
 
-    (book.chapters.length ? book.chapters : [{
-        title:"Chapter 1",
-        content:book.content || ""
-    }]).forEach(chapter => addChapter(chapter.title, chapter.content));
+    addChapter(
+        "Existing server chapters will be preserved",
+        "Chapter content is not changed when editing book details.",
+        true
+    );
 
-    $("formHeading").textContent = "✏️ Edit Book";
-    $("editStatus").textContent = "Editing";
+    $("addChapterBtn").disabled = true;
+
+    $("formHeading").textContent = "✏️ Edit Book Details";
+    $("editStatus").textContent = "Editing API Book";
     $("saveBtn").textContent = "Update Book";
 
     $("editorPanel").scrollIntoView({behavior:"smooth"});
+
+    showNotice(
+        "You are editing a database book. Existing chapters will remain unchanged. Saving changes sends the book for Admin review again."
+    );
 }
 
-/* Delete */
-function deleteBook(id) {
-    const book = books.find(item => item.id === id);
-    if (!book) return;
+/* Delete API book */
+async function deleteRemoteBook(book) {
+    if (apiBusy) return;
 
-    if (!confirm(`Delete "${book.title}" from this browser?`)) return;
+    const confirmed = confirm(
+        'Delete "' + (book.title || "this book") +
+        '" permanently from Book Tree?'
+    );
 
-    books = books.filter(item => item.id !== id);
+    if (!confirmed) return;
 
-    if (!saveBooks()) return;
+    apiBusy = true;
 
-    renderBooks();
-    showNotice("Book deleted from local storage.");
+    try {
+        await apiRequest(
+            "api/books/" + encodeURIComponent(book.id),
+            {method:"DELETE"}
+        );
 
-    if (editingId === id) resetForm();
+        showNotice("Book deleted successfully from Book Tree.");
+        await loadApiBooks();
+
+    } catch (error) {
+        showNotice("Delete failed: " + error.message, true);
+
+    } finally {
+        apiBusy = false;
+    }
 }
 
-/* Book cards */
-function renderBooks() {
+/* Save new book or update existing API book */
+async function submitBook(event) {
+    event.preventDefault();
+
+    if (apiBusy) return;
+
+    const auth = getAuth();
+
+    if (!auth || !auth.isReady() || !auth.isLoggedIn()) {
+        showNotice(
+            "Please login first. Books cannot be saved without Firebase authentication.",
+            true
+        );
+        return;
+    }
+
+    let payload;
+
+    try {
+        payload = getFormPayload();
+    } catch (error) {
+        showNotice(error.message, true);
+        return;
+    }
+
+    apiBusy = true;
+    $("saveBtn").disabled = true;
+    $("saveBtn").textContent =
+        editingRemoteId ? "Updating..." : "Submitting...";
+
+    try {
+        let result;
+
+        if (editingRemoteId) {
+            result = await apiRequest(
+                "api/books/" + encodeURIComponent(editingRemoteId),
+                {
+                    method:"PATCH",
+                    body:JSON.stringify(payload)
+                }
+            );
+
+            showNotice(
+                result.message ||
+                "Book updated. It has been sent for Admin review."
+            );
+
+        } else {
+            result = await apiRequest(
+                "api/books",
+                {
+                    method:"POST",
+                    body:JSON.stringify(payload)
+                }
+            );
+
+            showNotice(
+                (result.message || "Book submitted successfully.") +
+                " Book Code: " +
+                (result.book_code || result.code || "Created") +
+                ". Admin approval is required."
+            );
+        }
+
+        resetForm();
+        await loadApiBooks();
+
+    } catch (error) {
+        showNotice(
+            "Book Tree API save failed: " + error.message,
+            true
+        );
+
+    } finally {
+        apiBusy = false;
+        $("saveBtn").disabled = false;
+        $("saveBtn").textContent = editingRemoteId
+            ? "Update Book"
+            : "Submit for Admin Approval";
+    }
+}
+
+/* Legacy local book display — read-only to protect old data. */
+function renderLegacyBooks() {
     const query = $("bookSearch").value.trim().toLowerCase();
     const list = $("booksList");
 
-    const filtered = books.filter(book => {
-        const text = [
-            book.title,book.author,book.department,
-            book.subject,book.topic,book.description
-        ].join(" ").toLowerCase();
+    $("legacyBookCount").textContent =
+        legacyBooks.length + " Local Books";
 
-        return text.includes(query);
-    });
-
-    $("bookCount").textContent = `${books.length} Books`;
     list.innerHTML = "";
 
+    const filtered = legacyBooks.filter(book => {
+        const searchable = [
+            book.title,
+            book.author,
+            book.department,
+            book.subject,
+            book.topic,
+            book.description,
+            book.code
+        ].join(" ").toLowerCase();
+
+        return searchable.includes(query);
+    });
+
     if (!filtered.length) {
-        const empty = document.createElement("div");
-        empty.className = "empty";
-        empty.textContent = books.length
-            ? "No matching books found."
-            : "No books have been added yet.";
-        list.appendChild(empty);
+        list.innerHTML =
+            '<div class="empty">' +
+            (legacyBooks.length
+                ? "No matching legacy books found."
+                : "No legacy local books found in this browser.") +
+            '</div>';
         return;
     }
 
@@ -793,68 +1018,163 @@ function renderBooks() {
 
         const meta = document.createElement("div");
         meta.className = "book-meta";
-        meta.textContent =
-            `${book.department} • ${book.subject}` +
-            (book.topic ? ` • ${book.topic}` : "") +
-            ` • ${book.chapters.length} Chapters`;
+        meta.textContent = [
+            book.department,
+            book.subject,
+            book.topic
+        ].filter(Boolean).join(" • ") +
+        " • " + book.chapters.length + " Chapters • Local only";
 
         const description = document.createElement("p");
-        description.textContent = book.description || "No description provided.";
+        description.textContent =
+            book.description || "No description provided.";
 
         const code = document.createElement("div");
         code.className = "book-meta";
-        code.textContent = `Book Code: ${book.code}`;
+        code.textContent = "Book Code: " + (book.code || "—");
 
-        const actions = document.createElement("div");
-        actions.className = "actions";
-
-        const edit = document.createElement("button");
-        edit.className = "btn";
-        edit.type = "button";
-        edit.textContent = "Edit";
-        edit.addEventListener("click", () => editBook(book.id));
-
-        const read = document.createElement("a");
-        read.className = "btn primary";
-        read.textContent = "Read Book";
-        read.href = `read.html?code=${encodeURIComponent(book.code)}`;
-
-        const remove = document.createElement("button");
-        remove.className = "btn danger";
-        remove.type = "button";
-        remove.textContent = "Delete";
-        remove.addEventListener("click", () => deleteBook(book.id));
-
-        actions.append(edit, read, remove);
         card.append(title, meta, description, code);
 
         if (book.image) {
             const image = document.createElement("img");
             image.className = "preview-media";
             image.src = book.image;
-            image.alt = "Book cover";
+            image.alt = "Legacy book cover";
+            image.loading = "lazy";
             card.appendChild(image);
         }
 
+        if (book.video) {
+            const video = document.createElement("video");
+            video.className = "preview-media";
+            video.controls = true;
+            video.src = book.video;
+            card.appendChild(video);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const read = document.createElement("a");
+        read.className = "btn primary";
+        read.textContent = "Read Book";
+        read.href = "read.html?code=" +
+            encodeURIComponent(book.code);
+
+        actions.appendChild(read);
         card.appendChild(actions);
         list.appendChild(card);
     });
 }
 
+function renderAll() {
+    renderApiBooks();
+    renderLegacyBooks();
+}
+
+/* Cover preview */
+$("bookCoverUrl").addEventListener("input", () => {
+    const value = $("bookCoverUrl").value.trim();
+
+    if (!value) {
+        $("imagePreview").removeAttribute("src");
+        $("imagePreview").hidden = true;
+        return;
+    }
+
+    try {
+        const parsed = new URL(value);
+
+        if (parsed.protocol !== "https:") {
+            $("imagePreview").hidden = true;
+            return;
+        }
+
+        $("imagePreview").src = value;
+        $("imagePreview").hidden = false;
+
+    } catch (error) {
+        $("imagePreview").hidden = true;
+    }
+});
+
+$("imagePreview").addEventListener("error", () => {
+    $("imagePreview").hidden = true;
+});
+
 /* Events */
-$("addChapterBtn").addEventListener("click", () => addChapter());
+$("bookForm").addEventListener("submit", submitBook);
+
+$("addChapterBtn").addEventListener("click", () => {
+    addChapter();
+});
 
 $("resetBtn").addEventListener("click", () => {
     resetForm();
     showNotice("Form cleared.");
 });
 
-$("bookSearch").addEventListener("input", renderBooks);
+$("bookSearch").addEventListener("input", renderAll);
+
+/* Login/logout event from the auth bridge */
+window.addEventListener("alon:book-tree-auth-change", () => {
+    apiBooks = [];
+    renderApiBooks();
+    loadApiBooks();
+});
+
+/* Firebase observer as an additional refresh signal */
+window.addEventListener("alon:firebase-auth-change", () => {
+    loadApiBooks();
+});
 
 /* Start */
-loadBooks();
+loadLegacyBooks();
 resetForm();
-renderBooks();
+renderAll();
+
+function startBookTreePage() {
+    const auth = getAuth();
+
+    if (!auth) {
+        setApiStatus(
+            "Authentication bridge was not loaded. Check book-tree-auth.js.",
+            true
+        );
+        return;
+    }
+
+    if (auth.isReady()) {
+        loadApiBooks();
+    } else {
+        setApiStatus(
+            "Firebase is initializing. Please wait for the login panel."
+        );
+
+        let attempts = 0;
+
+        const waitForAuth = window.setInterval(() => {
+            attempts++;
+
+            if (auth.isReady()) {
+                window.clearInterval(waitForAuth);
+                loadApiBooks();
+            } else if (attempts >= 30) {
+                window.clearInterval(waitForAuth);
+                setApiStatus(
+                    "Firebase did not become ready. Refresh the page and try again.",
+                    true
+                );
+            }
+        }, 500);
+    }
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startBookTreePage);
+} else {
+    startBookTreePage();
+}
 
 </script>
 </body>
