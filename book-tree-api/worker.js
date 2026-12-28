@@ -1,1 +1,1530 @@
 
+/**
+ * ============================================================
+ * ALON HISTORYVERSE 24
+ * BOOK TREE API WORKER
+ * File: book-tree-api/worker.js
+ * Creator: Baba Thecno Guru
+ * Version: 1.1.0
+ *
+ * Independent Book Tree API
+ * Database: alon-historyverse-24-book-tree-db
+ * Binding: DB
+ *
+ * Firebase Project: historyverse-fc8bb
+ *
+ * Features:
+ * - Verified Firebase Authentication
+ * - Firebase Admin Custom Claim
+ * - Public published book reading
+ * - Authenticated book submission
+ * - Owner book editing and deletion
+ * - Admin approval / rejection
+ * - Chapter management
+ * - Like / Dislike
+ * - Comments
+ * - Reader history
+ * ============================================================
+ */
+
+const PROJECT_ID = "historyverse-fc8bb";
+
+const API_VERSION = "1.1.0";
+
+const ALLOWED_ORIGINS = new Set([
+  "https://babathecnoguru.github.io",
+  "https://alon-historyverse-24.com",
+  "https://www.alon-historyverse-24.com"
+]);
+
+const FIREBASE_JWKS_URL =
+  "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
+
+const JSON_HEADERS = {
+  "Content-Type": "application/json; charset=utf-8",
+  "Cache-Control": "no-store"
+};
+
+/* ============================================================
+   RESPONSE HELPERS
+============================================================ */
+
+function json(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      ...JSON_HEADERS,
+      ...headers
+    }
+  });
+}
+
+function getCorsHeaders(request) {
+  const origin = request.headers.get("Origin") || "";
+
+  if (!ALLOWED_ORIGINS.has(origin)) {
+    return {};
+  }
+
+  return {
+    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Methods":
+      "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers":
+      "Content-Type, Authorization",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin"
+  };
+}
+
+/* ============================================================
+   FIREBASE TOKEN VERIFICATION
+============================================================ */
+
+function base64UrlDecode(value) {
+  const normalized = value
+    .replace(/-/g, "+")
+    .replace(/_/g, "/");
+
+  const padded = normalized.padEnd(
+    Math.ceil(normalized.length / 4) * 4,
+    "="
+  );
+
+  return Uint8Array.from(
+    atob(padded),
+    character => character.charCodeAt(0)
+  );
+}
+
+function decodeJwtPart(value) {
+  return JSON.parse(
+    new TextDecoder().decode(
+      base64UrlDecode(value)
+    )
+  );
+}
+
+async function verifyFirebaseToken(token) {
+  const parts = token.split(".");
+
+  if (parts.length !== 3) {
+    throw new Error("Invalid authentication token.");
+  }
+
+  let header;
+  let payload;
+
+  try {
+    header = decodeJwtPart(parts[0]);
+    payload = decodeJwtPart(parts[1]);
+  } catch {
+    throw new Error("Invalid authentication token.");
+  }
+
+  if (
+    header.alg !== "RS256" ||
+    !header.kid ||
+    typeof payload.sub !== "string" ||
+    !payload.sub
+  ) {
+    throw new Error("Invalid authentication token.");
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+
+  if (
+    payload.aud !== PROJECT_ID ||
+    payload.iss !==
+      `https://securetoken.google.com/${PROJECT_ID}` ||
+    !Number.isFinite(payload.exp) ||
+    payload.exp <= now ||
+    !Number.isFinite(payload.iat) ||
+    payload.iat > now ||
+    payload.iat < 0 ||
+    !Number.isFinite(payload.auth_time) ||
+    payload.auth_time > now ||
+    payload.sub.length > 128
+  ) {
+    throw new Error("Authentication token expired or invalid.");
+  }
+
+  const response = await fetch(FIREBASE_JWKS_URL, {
+    cf: {
+      cacheTtl: 3600,
+      cacheEverything: true
+    }
+  });
+
+  if (!response.ok) {
+    throw new Error("Unable to verify authentication.");
+  }
+
+  const keySet = await response.json();
+
+  const jwk = keySet.keys?.find(
+    key =>
+      key.kid === header.kid &&
+      key.kty === "RSA"
+  );
+
+  if (!jwk) {
+    throw new Error("Authentication signing key not found.");
+  }
+
+  const publicKey = await crypto.subtle.importKey(
+    "jwk",
+    jwk,
+    {
+      name: "RSASSA-PKCS1-v1_5",
+      hash: "SHA-256"
+    },
+    false,
+    ["verify"]
+  );
+
+  const valid = await crypto.subtle.verify(
+    "RSASSA-PKCS1-v1_5",
+    publicKey,
+    base64UrlDecode(parts[2]),
+    new TextEncoder().encode(
+      `${parts[0]}.${parts[1]}`
+    )
+  );
+
+  if (!valid) {
+    throw new Error("Authentication signature invalid.");
+  }
+
+  return {
+    uid: payload.sub,
+    email: typeof payload.email === "string"
+      ? payload.email.slice(0, 254).toLowerCase()
+      : "",
+    name: typeof payload.name === "string"
+      ? payload.name.slice(0, 120)
+      : "",
+    isAdmin: payload.admin === true
+  };
+}
+
+async function authenticate(request) {
+  const authorization =
+    request.headers.get("Authorization") || "";
+
+  const match = authorization.match(/^Bearer\s+(.+)$/i);
+
+  if (!match) {
+    throw new Error("Login required.");
+  }
+
+  return verifyFirebaseToken(match[1]);
+}
+
+/* ============================================================
+   USER MANAGEMENT
+============================================================ */
+
+function makeReaderId() {
+  return "READER-" +
+    crypto.randomUUID()
+      .replace(/-/g, "")
+      .slice(0, 12)
+      .toUpperCase();
+}
+
+async function ensureUser(env, user) {
+  const existing = await env.DB.prepare(
+    `SELECT id, status
+     FROM users
+     WHERE id = ?
+     LIMIT 1`
+  ).bind(user.uid).first();
+
+  if (existing) {
+    if (existing.status !== "active") {
+      throw new Error("User account is not active.");
+    }
+
+    await env.DB.prepare(
+      `UPDATE users
+       SET username = ?,
+           email = ?
+       WHERE id = ?`
+    ).bind(
+      cleanText(user.name || user.email || "Reader", 120),
+      user.email || null,
+      user.uid
+    ).run();
+
+    return;
+  }
+
+  const username = cleanText(
+    user.name || user.email || "Reader",
+    120
+  );
+
+  await env.DB.prepare(
+    `INSERT INTO users (
+      id,
+      reader_id,
+      username,
+      email,
+      role,
+      status
+    ) VALUES (?, ?, ?, ?, 'reader', 'active')`
+  ).bind(
+    user.uid,
+    makeReaderId(),
+    username,
+    user.email || null
+  ).run();
+}
+
+async function requireAdmin(env, user) {
+  if (user.isAdmin !== true) {
+    throw new Error("Admin permission required.");
+  }
+
+  await ensureUser(env, user);
+
+  return true;
+}
+
+/* ============================================================
+   INPUT HELPERS
+============================================================ */
+
+function cleanText(value, maxLength = 5000) {
+  if (typeof value !== "string") {
+    return "";
+  }
+
+  return value.trim().slice(0, maxLength);
+}
+
+function validHttpUrl(value) {
+  if (!value) {
+    return "";
+  }
+
+  try {
+    const url = new URL(value);
+
+    if (
+      url.protocol !== "https:" &&
+      url.protocol !== "http:"
+    ) {
+      return "";
+    }
+
+    return url.href.slice(0, 2000);
+  } catch {
+    return "";
+  }
+}
+
+function makeBookId() {
+  return "AH24-BOOK-" +
+    crypto.randomUUID()
+      .replace(/-/g, "")
+      .slice(0, 12)
+      .toUpperCase();
+}
+
+function makeCommentId() {
+  return "AH24-COMMENT-" +
+    crypto.randomUUID()
+      .replace(/-/g, "")
+      .slice(0, 12)
+      .toUpperCase();
+}
+
+function makeChapterId() {
+  return "AH24-CHAPTER-" +
+    crypto.randomUUID()
+      .replace(/-/g, "")
+      .slice(0, 12)
+      .toUpperCase();
+}
+
+function makeApprovalId() {
+  return "AH24-APPROVAL-" +
+    crypto.randomUUID()
+      .replace(/-/g, "")
+      .slice(0, 12)
+      .toUpperCase();
+}
+
+async function readJson(request) {
+  const text = await request.text();
+
+  if (
+    new TextEncoder().encode(text).byteLength >
+    1_000_000
+  ) {
+    throw new Error("Request is too large.");
+  }
+
+  let data;
+
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error("Invalid JSON data.");
+  }
+
+  if (
+    !data ||
+    typeof data !== "object" ||
+    Array.isArray(data)
+  ) {
+    throw new Error("Invalid request data.");
+  }
+
+  return data;
+}
+
+function getBookCode(data) {
+  const supplied = cleanText(
+    data.book_code || data.code,
+    80
+  );
+
+  if (supplied) {
+    if (!/^AH24-BOOK-[A-Z0-9-]{4,60}$/i.test(supplied)) {
+      throw new Error("Invalid book code.");
+    }
+
+    return supplied.toUpperCase();
+  }
+
+  return makeBookId();
+}
+
+/* ============================================================
+   BOOK AND CHAPTER HELPERS
+============================================================ */
+
+async function getBook(env, id, includePrivate = false) {
+  const query = includePrivate
+    ? `SELECT * FROM books WHERE id = ?`
+    : `SELECT * FROM books
+       WHERE id = ? AND status = 'published'`;
+
+  return env.DB.prepare(query)
+    .bind(id)
+    .first();
+}
+
+async function getChapters(env, bookId) {
+  const result = await env.DB.prepare(
+    `SELECT
+       id,
+       chapter_number,
+       chapter_title,
+       content
+     FROM chapters
+     WHERE book_id = ?
+     ORDER BY chapter_number ASC`
+  ).bind(bookId).all();
+
+  return (result.results || []).map(chapter => ({
+    ...chapter,
+    chapter_content: chapter.content
+  }));
+}
+
+async function bookDetails(env, book) {
+  const chapters = await getChapters(env, book.id);
+
+  const counts = await env.DB.prepare(
+    `SELECT
+       SUM(CASE WHEN reaction = 'like' THEN 1 ELSE 0 END) AS likes,
+       SUM(CASE WHEN reaction = 'dislike' THEN 1 ELSE 0 END) AS dislikes
+     FROM book_reactions
+     WHERE book_id = ?`
+  ).bind(book.id).first();
+
+  const readers = await env.DB.prepare(
+    `SELECT COUNT(*) AS total
+     FROM book_readers
+     WHERE book_id = ?`
+  ).bind(book.id).first();
+
+  return {
+    ...book,
+    code: book.book_code,
+    author_name: book.author,
+    description: book.short_description,
+    cover_image_url: book.cover_image,
+    learning_level: book.learning_level,
+    chapters,
+    likes: Number(counts?.likes || 0),
+    dislikes: Number(counts?.dislikes || 0),
+    readers: Number(readers?.total || 0)
+  };
+}
+
+function normalizeChapter(chapter, index) {
+  if (!chapter || typeof chapter !== "object") {
+    throw new Error("Invalid chapter data.");
+  }
+
+  const title = cleanText(
+    chapter.chapter_title || chapter.title,
+    200
+  );
+
+  const content = cleanText(
+    chapter.content || chapter.chapter_content,
+    50000
+  );
+
+  if (!title || !content) {
+    throw new Error(
+      `Chapter ${index + 1} needs a title and content.`
+    );
+  }
+
+  return {
+    number: index + 1,
+    title,
+    content
+  };
+}
+
+function normalizeChapters(data) {
+  if (
+    !Array.isArray(data.chapters) ||
+    data.chapters.length < 1 ||
+    data.chapters.length > 200
+  ) {
+    throw new Error("Add between 1 and 200 chapters.");
+  }
+
+  return data.chapters.map(normalizeChapter);
+}
+
+/* ============================================================
+   BOOK LISTING
+============================================================ */
+
+async function listBooks(env, url, adminMode = false, user = null) {
+  const search = cleanText(
+    url.searchParams.get("q"),
+    120
+  );
+
+  const subject = cleanText(
+    url.searchParams.get("subject"),
+    120
+  );
+
+  const topic = cleanText(
+    url.searchParams.get("topic"),
+    120
+  );
+
+  let status = "published";
+
+  if (adminMode) {
+    const requested = url.searchParams.get("status");
+
+    if (
+      ["pending", "published", "rejected"].includes(requested)
+    ) {
+      status = requested;
+    }
+  }
+
+  let sql = `SELECT * FROM books WHERE status = ?`;
+  const values = [status];
+
+  if (search) {
+    sql += ` AND (
+      title LIKE ?
+      OR subject LIKE ?
+      OR topic LIKE ?
+      OR short_description LIKE ?
+      OR author LIKE ?
+      OR book_code LIKE ?
+    )`;
+
+    const term = `%${search}%`;
+
+    values.push(
+      term,
+      term,
+      term,
+      term,
+      term,
+      term
+    );
+  }
+
+  if (subject) {
+    sql += ` AND subject = ?`;
+    values.push(subject);
+  }
+
+  if (topic) {
+    sql += ` AND topic = ?`;
+    values.push(topic);
+  }
+
+  if (user) {
+    sql += ` AND created_by = ?`;
+    values.push(user.uid);
+  }
+
+  sql += ` ORDER BY created_at DESC LIMIT 100`;
+
+  const result = await env.DB.prepare(sql)
+    .bind(...values)
+    .all();
+
+  return result.results || [];
+}
+
+/* ============================================================
+   CREATE BOOK
+============================================================ */
+
+async function createBook(env, user, data) {
+  await ensureUser(env, user);
+
+  const title = cleanText(data.title, 200);
+
+  const subject = cleanText(data.subject, 120);
+
+  const topic = cleanText(data.topic, 120);
+
+  const learningLevel = cleanText(
+    data.learning_level || data.level,
+    80
+  );
+
+  const description = cleanText(
+    data.short_description || data.description,
+    2000
+  );
+
+  const coverImage = validHttpUrl(
+    data.cover_image || data.cover_image_url
+  );
+
+  const author = cleanText(
+    data.author || data.author_name ||
+    user.name || user.email || "Unknown",
+    120
+  );
+
+  if (
+    !title ||
+    !subject ||
+    !topic ||
+    !learningLevel
+  ) {
+    throw new Error(
+      "Book title, subject, topic and learning level are required."
+    );
+  }
+
+  const chapters = normalizeChapters(data);
+
+  const id = makeBookId();
+  const bookCode = getBookCode(data);
+  const now = new Date().toISOString();
+
+  const statements = [
+    env.DB.prepare(
+      `INSERT INTO books (
+        id,
+        book_code,
+        title,
+        author,
+        subject,
+        topic,
+        learning_level,
+        short_description,
+        cover_image,
+        status,
+        created_by,
+        created_at,
+        updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?)`
+    ).bind(
+      id,
+      bookCode,
+      title,
+      author,
+      subject,
+      topic,
+      learningLevel,
+      description,
+      coverImage,
+      user.uid,
+      now,
+      now
+    )
+  ];
+
+  for (const chapter of chapters) {
+    statements.push(
+      env.DB.prepare(
+        `INSERT INTO chapters (
+          id,
+          book_id,
+          chapter_number,
+          chapter_title,
+          content
+        ) VALUES (?, ?, ?, ?, ?)`
+      ).bind(
+        makeChapterId(),
+        id,
+        chapter.number,
+        chapter.title,
+        chapter.content
+      )
+    );
+  }
+
+  await env.DB.batch(statements);
+
+  return {
+    id,
+    book_code: bookCode,
+    code: bookCode,
+    status: "pending",
+    message:
+      "Book submitted. It will be visible after Admin approval."
+  };
+}
+
+/* ============================================================
+   UPDATE BOOK
+============================================================ */
+
+async function updateBook(env, user, id, data, admin = false) {
+  await ensureUser(env, user);
+
+  const book = await getBook(env, id, true);
+
+  if (!book) {
+    return json({ error: "Book not found." }, 404);
+  }
+
+  if (!admin && book.created_by !== user.uid) {
+    return json({
+      error: "You can edit only your own book."
+    }, 403);
+  }
+
+  const title = cleanText(data.title, 200);
+  const author = cleanText(
+    data.author || data.author_name || book.author,
+    120
+  );
+
+  const subject = cleanText(
+    data.subject || book.subject,
+    120
+  );
+
+  const topic = cleanText(
+    data.topic || book.topic,
+    120
+  );
+
+  const learningLevel = cleanText(
+    data.learning_level || data.level || book.learning_level,
+    80
+  );
+
+  const description = cleanText(
+    data.short_description ||
+    data.description ||
+    book.short_description,
+    2000
+  );
+
+  const coverImage = data.cover_image !== undefined ||
+    data.cover_image_url !== undefined
+      ? validHttpUrl(data.cover_image || data.cover_image_url)
+      : book.cover_image;
+
+  if (
+    !title ||
+    !author ||
+    !subject ||
+    !topic ||
+    !learningLevel
+  ) {
+    throw new Error("Required book details are missing.");
+  }
+
+  const chapters = data.chapters !== undefined
+    ? normalizeChapters(data)
+    : null;
+
+  const now = new Date().toISOString();
+
+  const newStatus = admin
+    ? book.status
+    : "pending";
+
+  const statements = [
+    env.DB.prepare(
+      `UPDATE books
+       SET title = ?,
+           author = ?,
+           subject = ?,
+           topic = ?,
+           learning_level = ?,
+           short_description = ?,
+           cover_image = ?,
+           status = ?,
+           updated_at = ?
+       WHERE id = ?`
+    ).bind(
+      title,
+      author,
+      subject,
+      topic,
+      learningLevel,
+      description,
+      coverImage,
+      newStatus,
+      now,
+      id
+    )
+  ];
+
+  if (chapters) {
+    statements.push(
+      env.DB.prepare(
+        `DELETE FROM chapters WHERE book_id = ?`
+      ).bind(id)
+    );
+
+    for (const chapter of chapters) {
+      statements.push(
+        env.DB.prepare(
+          `INSERT INTO chapters (
+            id,
+            book_id,
+            chapter_number,
+            chapter_title,
+            content
+          ) VALUES (?, ?, ?, ?, ?)`
+        ).bind(
+          makeChapterId(),
+          id,
+          chapter.number,
+          chapter.title,
+          chapter.content
+        )
+      );
+    }
+  }
+
+  await env.DB.batch(statements);
+
+  return json({
+    success: true,
+    id,
+    status: newStatus,
+    message: admin
+      ? "Book updated successfully."
+      : "Book updated and sent for Admin review."
+  });
+}
+
+/* ============================================================
+   DELETE BOOK
+============================================================ */
+
+async function deleteBook(env, user, id, admin = false) {
+  const book = await env.DB.prepare(
+    `SELECT id, created_by
+     FROM books
+     WHERE id = ?`
+  ).bind(id).first();
+
+  if (!book) {
+    return json({ error: "Book not found." }, 404);
+  }
+
+  if (!admin && book.created_by !== user.uid) {
+    return json({
+      error: "You can delete only your own book."
+    }, 403);
+  }
+
+  await env.DB.prepare(
+    `DELETE FROM books WHERE id = ?`
+  ).bind(id).run();
+
+  return json({
+    success: true,
+    message: "Book deleted successfully."
+  });
+}
+
+/* ============================================================
+   LIKE / DISLIKE
+============================================================ */
+
+async function setReaction(env, user, id, data) {
+  await ensureUser(env, user);
+
+  const book = await getBook(env, id);
+
+  if (!book) {
+    return json({
+      error: "Published book not found."
+    }, 404);
+  }
+
+  const reaction = data.reaction;
+
+  if (
+    reaction !== null &&
+    reaction !== "like" &&
+    reaction !== "dislike"
+  ) {
+    return json({
+      error: "Reaction must be like, dislike or null."
+    }, 400);
+  }
+
+  if (reaction === null) {
+    await env.DB.prepare(
+      `DELETE FROM book_reactions
+       WHERE book_id = ? AND user_id = ?`
+    ).bind(id, user.uid).run();
+  } else {
+    await env.DB.prepare(
+      `INSERT INTO book_reactions (
+        id,
+        book_id,
+        user_id,
+        reaction
+      ) VALUES (?, ?, ?, ?)
+      ON CONFLICT(book_id, user_id)
+      DO UPDATE SET reaction = excluded.reaction`
+    ).bind(
+      crypto.randomUUID(),
+      id,
+      user.uid,
+      reaction
+    ).run();
+  }
+
+  const counts = await env.DB.prepare(
+    `SELECT
+       SUM(CASE WHEN reaction = 'like' THEN 1 ELSE 0 END) AS likes,
+       SUM(CASE WHEN reaction = 'dislike' THEN 1 ELSE 0 END) AS dislikes
+     FROM book_reactions
+     WHERE book_id = ?`
+  ).bind(id).first();
+
+  return json({
+    success: true,
+    reaction,
+    likes: Number(counts?.likes || 0),
+    dislikes: Number(counts?.dislikes || 0)
+  });
+}
+
+/* ============================================================
+   COMMENTS
+============================================================ */
+
+async function addComment(env, user, id, data) {
+  await ensureUser(env, user);
+
+  const book = await getBook(env, id);
+
+  if (!book) {
+    return json({
+      error: "Published book not found."
+    }, 404);
+  }
+
+  const comment = cleanText(data.comment, 3000);
+
+  if (!comment) {
+    return json({
+      error: "Comment cannot be empty."
+    }, 400);
+  }
+
+  const commentId = makeCommentId();
+
+  await env.DB.prepare(
+    `INSERT INTO book_comments (
+      id,
+      book_id,
+      user_id,
+      comment,
+      status
+    ) VALUES (?, ?, ?, ?, 'active')`
+  ).bind(
+    commentId,
+    id,
+    user.uid,
+    comment
+  ).run();
+
+  return json({
+    success: true,
+    comment_id: commentId
+  }, 201);
+}
+
+async function listComments(env, id) {
+  const book = await getBook(env, id);
+
+  if (!book) {
+    return json({
+      error: "Published book not found."
+    }, 404);
+  }
+
+  const result = await env.DB.prepare(
+    `SELECT
+       c.id,
+       c.book_id,
+       c.user_id,
+       u.username,
+       c.comment,
+       c.created_at
+     FROM book_comments c
+     LEFT JOIN users u ON u.id = c.user_id
+     WHERE c.book_id = ?
+       AND c.status = 'active'
+     ORDER BY c.created_at DESC
+     LIMIT 100`
+  ).bind(id).all();
+
+  return json({
+    success: true,
+    comments: result.results || []
+  });
+}
+
+/* ============================================================
+   READER HISTORY
+============================================================ */
+
+async function recordReader(env, user, bookId) {
+  await ensureUser(env, user);
+
+  const existing = await env.DB.prepare(
+    `SELECT id
+     FROM book_readers
+     WHERE book_id = ? AND user_id = ?
+     LIMIT 1`
+  ).bind(bookId, user.uid).first();
+
+  if (!existing) {
+    await env.DB.prepare(
+      `INSERT INTO book_readers (
+        id,
+        book_id,
+        user_id
+      ) VALUES (?, ?, ?)`
+    ).bind(
+      crypto.randomUUID(),
+      bookId,
+      user.uid
+    ).run();
+  }
+}
+
+/* ============================================================
+   ADMIN APPROVAL
+============================================================ */
+
+async function adminAction(env, user, id, action, data = {}) {
+  await requireAdmin(env, user);
+
+  if (
+    action !== "approve" &&
+    action !== "reject"
+  ) {
+    return json({
+      error: "Invalid admin action."
+    }, 400);
+  }
+
+  const book = await env.DB.prepare(
+    `SELECT id FROM books WHERE id = ?`
+  ).bind(id).first();
+
+  if (!book) {
+    return json({
+      error: "Book not found."
+    }, 404);
+  }
+
+  const status = action === "approve"
+    ? "published"
+    : "rejected";
+
+  const now = new Date().toISOString();
+
+  const notes = cleanText(data.notes, 1000);
+
+  await env.DB.batch([
+    env.DB.prepare(
+      `UPDATE books
+       SET status = ?,
+           approved_by = ?,
+           approved_at = ?,
+           updated_at = ?
+       WHERE id = ?`
+    ).bind(
+      status,
+      user.uid,
+      action === "approve" ? now : null,
+      now,
+      id
+    ),
+
+    env.DB.prepare(
+      `INSERT INTO book_approval_logs (
+        id,
+        book_id,
+        admin_id,
+        action,
+        notes
+      ) VALUES (?, ?, ?, ?, ?)`
+    ).bind(
+      makeApprovalId(),
+      id,
+      user.uid,
+      action,
+      notes || null
+    )
+  ]);
+
+  return json({
+    success: true,
+    id,
+    status,
+    message: `Book ${status} successfully.`
+  });
+}
+
+/* ============================================================
+   ROUTE HANDLER
+============================================================ */
+
+async function handleRequest(request, env) {
+  if (!env.DB) {
+    return json({
+      error: "Book Tree database binding DB is missing."
+    }, 500);
+  }
+
+  const url = new URL(request.url);
+
+  const path = url.pathname.replace(/\/+$/, "") || "/";
+
+  const method = request.method.toUpperCase();
+
+  /* HEALTH */
+
+  if (
+    method === "GET" &&
+    (path === "/" || path === "/api/health")
+  ) {
+    await env.DB.prepare(
+      "SELECT 1 AS database_ok"
+    ).first();
+
+    return json({
+      success: true,
+      service: "ALON HISTORYVERSE 24 Book Tree API",
+      version: API_VERSION,
+      status: "ONLINE",
+      database: "CONNECTED"
+    });
+  }
+
+  /* PUBLIC BOOK LIST */
+
+  if (
+    method === "GET" &&
+    path === "/api/books"
+  ) {
+    const books = await listBooks(env, url);
+
+    return json({
+      success: true,
+      books
+    });
+  }
+
+  /* MY BOOKS */
+
+  if (
+    method === "GET" &&
+    path === "/api/my/books"
+  ) {
+    const user = await authenticate(request);
+
+    await ensureUser(env, user);
+
+    const books = await listBooks(
+      env,
+      url,
+      true,
+      user
+    );
+
+    return json({
+      success: true,
+      books
+    });
+  }
+
+  /* ADMIN BOOK LIST */
+
+  if (
+    method === "GET" &&
+    path === "/api/admin/books"
+  ) {
+    const user = await authenticate(request);
+
+    await requireAdmin(env, user);
+
+    const books = await listBooks(
+      env,
+      url,
+      true
+    );
+
+    return json({
+      success: true,
+      books
+    });
+  }
+
+  /* ADMIN APPROVE / REJECT */
+
+  const adminMatch = path.match(
+    /^\/api\/admin\/books\/([^/]+)\/(approve|reject)$/
+  );
+
+  if (
+    method === "POST" &&
+    adminMatch
+  ) {
+    const user = await authenticate(request);
+
+    const data = await readJson(request);
+
+    return adminAction(
+      env,
+      user,
+      decodeURIComponent(adminMatch[1]),
+      adminMatch[2],
+      data
+    );
+  }
+
+  /* ADMIN DELETE */
+
+  const adminDeleteMatch = path.match(
+    /^\/api\/admin\/books\/([^/]+)$/
+  );
+
+  if (
+    method === "DELETE" &&
+    adminDeleteMatch
+  ) {
+    const user = await authenticate(request);
+
+    await requireAdmin(env, user);
+
+    return deleteBook(
+      env,
+      user,
+      decodeURIComponent(adminDeleteMatch[1]),
+      true
+    );
+  }
+
+  /* ADMIN EDIT */
+
+  if (
+    (method === "PUT" || method === "PATCH") &&
+    adminDeleteMatch
+  ) {
+    const user = await authenticate(request);
+
+    await requireAdmin(env, user);
+
+    const data = await readJson(request);
+
+    return updateBook(
+      env,
+      user,
+      decodeURIComponent(adminDeleteMatch[1]),
+      data,
+      true
+    );
+  }
+
+  /* CREATE BOOK */
+
+  if (
+    method === "POST" &&
+    path === "/api/books"
+  ) {
+    const user = await authenticate(request);
+
+    const data = await readJson(request);
+
+    const result = await createBook(
+      env,
+      user,
+      data
+    );
+
+    return json({
+      success: true,
+      ...result
+    }, 201);
+  }
+
+  /* BOOK DETAILS */
+
+  const bookMatch = path.match(
+    /^\/api\/books\/([^/]+)$/
+  );
+
+  if (
+    method === "GET" &&
+    bookMatch
+  ) {
+    const id = decodeURIComponent(bookMatch[1]);
+
+    const book = await getBook(env, id);
+
+    if (!book) {
+      return json({
+        error: "Published book not found."
+      }, 404);
+    }
+
+    const details = await bookDetails(env, book);
+
+    const authorization =
+      request.headers.get("Authorization") || "";
+
+    if (authorization) {
+      const user = await authenticate(request);
+
+      await recordReader(env, user, id);
+
+      details.readers = Number(
+        details.readers || 0
+      ) + 1;
+    }
+
+    return json({
+      success: true,
+      book: details
+    });
+  }
+
+  /* BOOK COMMENTS */
+
+  const commentsMatch = path.match(
+    /^\/api\/books\/([^/]+)\/comments$/
+  );
+
+  if (
+    method === "GET" &&
+    commentsMatch
+  ) {
+    return listComments(
+      env,
+      decodeURIComponent(commentsMatch[1])
+    );
+  }
+
+  if (
+    method === "POST" &&
+    commentsMatch
+  ) {
+    const user = await authenticate(request);
+
+    const data = await readJson(request);
+
+    return addComment(
+      env,
+      user,
+      decodeURIComponent(commentsMatch[1]),
+      data
+    );
+  }
+
+  /* REACTIONS */
+
+  const reactionMatch = path.match(
+    /^\/api\/books\/([^/]+)\/(reaction|like)$/
+  );
+
+  if (
+    method === "POST" &&
+    reactionMatch
+  ) {
+    const user = await authenticate(request);
+
+    const id = decodeURIComponent(reactionMatch[1]);
+
+    const data = reactionMatch[2] === "like"
+      ? { reaction: "like" }
+      : await readJson(request);
+
+    return setReaction(
+      env,
+      user,
+      id,
+      data
+    );
+  }
+
+  /* EDIT OWN BOOK */
+
+  if (
+    (method === "PUT" || method === "PATCH") &&
+    bookMatch
+  ) {
+    const user = await authenticate(request);
+
+    const data = await readJson(request);
+
+    return updateBook(
+      env,
+      user,
+      decodeURIComponent(bookMatch[1]),
+      data,
+      false
+    );
+  }
+
+  /* DELETE OWN BOOK */
+
+  if (
+    method === "DELETE" &&
+    bookMatch
+  ) {
+    const user = await authenticate(request);
+
+    return deleteBook(
+      env,
+      user,
+      decodeURIComponent(bookMatch[1])
+    );
+  }
+
+  return json({
+    success: false,
+    error: "API route not found."
+  }, 404);
+}
+
+/* ============================================================
+   MAIN WORKER
+============================================================ */
+
+export default {
+  async fetch(request, env) {
+    const corsHeaders = getCorsHeaders(request);
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: corsHeaders
+      });
+    }
+
+    const origin = request.headers.get("Origin");
+
+    if (
+      origin &&
+      !ALLOWED_ORIGINS.has(origin)
+    ) {
+      return json({
+        error: "Origin not allowed."
+      }, 403);
+    }
+
+    try {
+      const response = await handleRequest(
+        request,
+        env
+      );
+
+      const headers = new Headers(
+        response.headers
+      );
+
+      for (const [key, value] of Object.entries(corsHeaders)) {
+        headers.set(key, value);
+      }
+
+      return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers
+      });
+
+    } catch (error) {
+      const message =
+        error?.message || "Internal server error.";
+
+      let status = 500;
+
+      if (
+        message.includes("Login required") ||
+        message.includes("Authentication") ||
+        message.includes("signing key") ||
+        message.includes("verify authentication")
+      ) {
+        status = 401;
+      } else if (
+        message.includes("Admin permission") ||
+        message.includes("not active")
+      ) {
+        status = 403;
+      } else if (
+        message.includes("required") ||
+        message.includes("Chapter") ||
+        message.includes("chapter") ||
+        message.includes("too large") ||
+        message.includes("Invalid") ||
+        message.includes("cannot be empty") ||
+        message.includes("must be")
+      ) {
+        status = 400;
+      }
+
+      return json({
+        success: false,
+        error: status === 500
+          ? "Server error. Please try again later."
+          : message
+      }, status, corsHeaders);
+    }
+  }
+};
+
