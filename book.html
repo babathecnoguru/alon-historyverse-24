@@ -392,7 +392,6 @@ input:focus,select:focus,textarea:focus {
 
 </main>
 
-<!-- Firebase must load before the Book Tree authentication bridge. -->
 <script src="./firebase.js"></script>
 <script src="./book-tree-auth.js"></script>
 
@@ -402,7 +401,8 @@ input:focus,select:focus,textarea:focus {
 /* =========================================================
    ALON HISTORYVERSE 24
    BOOK MANAGER + BOOK TREE API
-   Legacy local records are preserved separately.
+   Version: Updated Chapter Editing
+   Legacy local records remain read-only.
 ========================================================= */
 
 const API_BASE =
@@ -420,7 +420,6 @@ let legacyBooks = [];
 let chapterCounter = 0;
 let editingRemoteId = null;
 let apiBusy = false;
-let authEventBound = false;
 
 function showNotice(message, isError = false) {
     const box = $("notice");
@@ -459,7 +458,7 @@ function readStorage(key) {
     }
 }
 
-/* Legacy records are only read. This page does not overwrite them. */
+/* Legacy records are only read. */
 function loadLegacyBooks() {
     const first = readStorage(STORAGE_KEYS[0]);
     const second = readStorage(STORAGE_KEYS[1]);
@@ -496,7 +495,7 @@ function loadLegacyBooks() {
     });
 }
 
-/* API bridge */
+/* Firebase authentication bridge */
 function getAuth() {
     return window.ALON_BOOK_TREE_AUTH || null;
 }
@@ -505,7 +504,9 @@ async function apiRequest(path, options = {}) {
     const auth = getAuth();
 
     if (!auth || !auth.isReady()) {
-        throw new Error("Firebase authentication is not ready. Please wait and try again.");
+        throw new Error(
+            "Firebase authentication is not ready. Please wait and try again."
+        );
     }
 
     if (!auth.isLoggedIn()) {
@@ -515,8 +516,19 @@ async function apiRequest(path, options = {}) {
     return auth.request(path, options);
 }
 
-/* Chapter editor */
-function addChapter(title = "", content = "", locked = false) {
+/* =========================================================
+   CHAPTER EDITOR
+========================================================= */
+
+function addChapter(title = "", content = "") {
+    const currentCount =
+        $("chaptersContainer").querySelectorAll(".chapter").length;
+
+    if (currentCount >= 200) {
+        showNotice("A book cannot contain more than 200 chapters.", true);
+        return;
+    }
+
     chapterCounter++;
 
     const wrapper = document.createElement("section");
@@ -532,7 +544,6 @@ function addChapter(title = "", content = "", locked = false) {
     remove.type = "button";
     remove.className = "btn danger";
     remove.textContent = "Remove";
-    remove.disabled = locked;
 
     remove.addEventListener("click", () => {
         wrapper.remove();
@@ -549,11 +560,10 @@ function addChapter(title = "", content = "", locked = false) {
 
     const titleInput = document.createElement("input");
     titleInput.className = "chapter-title-input";
-    titleInput.maxLength = 180;
+    titleInput.maxLength = 200;
     titleInput.required = true;
     titleInput.placeholder = "Enter chapter title";
-    titleInput.value = title;
-    titleInput.disabled = locked;
+    titleInput.value = String(title || "");
 
     titleField.append(titleLabel, titleInput);
 
@@ -561,14 +571,14 @@ function addChapter(title = "", content = "", locked = false) {
     contentField.className = "field";
 
     const contentLabel = document.createElement("label");
-    contentLabel.textContent = "Chapter Content";
+    contentLabel.textContent = "Chapter Content *";
 
     const contentInput = document.createElement("textarea");
     contentInput.className = "chapter-content-input";
-    contentInput.maxLength = 100000;
+    contentInput.maxLength = 50000;
+    contentInput.required = true;
     contentInput.placeholder = "Write chapter content here...";
-    contentInput.value = content;
-    contentInput.disabled = locked;
+    contentInput.value = String(content || "");
 
     contentField.append(contentLabel, contentInput);
 
@@ -577,7 +587,8 @@ function addChapter(title = "", content = "", locked = false) {
 }
 
 function renumberChapters() {
-    const chapters = $("chaptersContainer").querySelectorAll(".chapter");
+    const chapters =
+        $("chaptersContainer").querySelectorAll(".chapter");
 
     chapters.forEach((chapter, index) => {
         chapter.querySelector("h3").textContent =
@@ -589,14 +600,16 @@ function renumberChapters() {
 
 function collectChapters() {
     return [...$("chaptersContainer").querySelectorAll(".chapter")]
-        .map((node, index) => ({
-            title:node.querySelector(".chapter-title-input").value.trim()
-                || "Chapter " + (index + 1),
+        .map(node => ({
+            title:node.querySelector(".chapter-title-input").value.trim(),
             content:node.querySelector(".chapter-content-input").value.trim()
         }));
 }
 
-/* Form */
+/* =========================================================
+   FORM RESET AND VALIDATION
+========================================================= */
+
 function resetForm() {
     $("bookForm").reset();
     $("chaptersContainer").innerHTML = "";
@@ -613,12 +626,16 @@ function resetForm() {
 
     $("bookTitle").disabled = false;
     $("bookAuthor").disabled = false;
+    $("bookDepartment").disabled = false;
     $("bookSubject").disabled = false;
     $("bookTopic").disabled = false;
     $("bookLevel").disabled = false;
     $("bookDescription").disabled = false;
     $("bookCoverUrl").disabled = false;
+
     $("addChapterBtn").disabled = false;
+    $("saveBtn").disabled = false;
+    $("resetBtn").disabled = false;
 
     addChapter();
 }
@@ -633,11 +650,22 @@ function getFormPayload() {
     const coverImage = $("bookCoverUrl").value.trim();
 
     if (!title || !subject || !topic || !level) {
-        throw new Error("Book Title, Subject, Topic and Learning Level are required.");
+        throw new Error(
+            "Book Title, Subject, Topic and Learning Level are required."
+        );
+    }
+
+    if (title.length > 200) {
+        throw new Error("Book title cannot exceed 200 characters.");
+    }
+
+    if (description.length > 2000) {
+        throw new Error("Description cannot exceed 2000 characters.");
     }
 
     if (coverImage) {
         let parsed;
+
         try {
             parsed = new URL(coverImage);
         } catch (error) {
@@ -651,35 +679,57 @@ function getFormPayload() {
 
     const chapters = collectChapters();
 
-    if (!editingRemoteId && !chapters.length) {
-        throw new Error("Please add at least one chapter.");
+    if (chapters.length < 1 || chapters.length > 200) {
+        throw new Error(
+            "A book must contain between 1 and 200 chapters."
+        );
     }
 
-    if (!editingRemoteId && chapters.some(chapter => !chapter.title)) {
-        throw new Error("Every chapter must have a title.");
+    for (let index = 0; index < chapters.length; index++) {
+        const chapter = chapters[index];
+
+        if (!chapter.title) {
+            throw new Error(
+                "Please enter a title for Chapter " + (index + 1) + "."
+            );
+        }
+
+        if (chapter.title.length > 200) {
+            throw new Error(
+                "Chapter " + (index + 1) +
+                " title cannot exceed 200 characters."
+            );
+        }
+
+        if (!chapter.content) {
+            throw new Error(
+                "Please enter content for Chapter " + (index + 1) + "."
+            );
+        }
+
+        if (chapter.content.length > 50000) {
+            throw new Error(
+                "Chapter " + (index + 1) +
+                " content cannot exceed 50000 characters."
+            );
+        }
     }
 
-    const payload = {
+    return {
         title,
         author,
         subject,
         topic,
         learning_level:level,
         short_description:description,
-        cover_image:coverImage
+        cover_image:coverImage,
+        chapters
     };
-
-    if (!editingRemoteId) {
-        payload.chapters = chapters;
-    }
-
-    return payload;
 }
 
-/* API book list */
-function getBookValue(book, snake, camel) {
-    return book[snake] ?? book[camel] ?? "";
-}
+/* =========================================================
+   API BOOK LIST
+========================================================= */
 
 function getBookStatus(status) {
     const value = String(status || "pending").toLowerCase();
@@ -701,7 +751,9 @@ async function loadApiBooks() {
 
     if (!auth.isLoggedIn()) {
         apiBooks = [];
-        setApiStatus("Please login above to load your Book Tree submissions.");
+        setApiStatus(
+            "Please login above to load your Book Tree submissions."
+        );
         renderApiBooks();
         return;
     }
@@ -715,7 +767,10 @@ async function loadApiBooks() {
             ? result.books
             : [];
 
-        setApiStatus("Connected. Your Book Tree database records are loaded.");
+        setApiStatus(
+            "Connected. Your Book Tree database records are loaded."
+        );
+
         renderApiBooks();
 
     } catch (error) {
@@ -809,7 +864,7 @@ function renderApiBooks() {
         const edit = document.createElement("button");
         edit.type = "button";
         edit.className = "btn";
-        edit.textContent = "Edit Details";
+        edit.textContent = "Edit Book";
         edit.addEventListener("click", () => editRemoteBook(book));
 
         const remove = document.createElement("button");
@@ -824,46 +879,145 @@ function renderApiBooks() {
     });
 }
 
-/* Edit API book details.
-   Chapters are not sent during an edit, so the server keeps them unchanged. */
-function editRemoteBook(book) {
-    editingRemoteId = String(book.id);
+/* =========================================================
+   EDIT REMOTE BOOK
+   First fetch complete owner details and chapters.
+   Do not modify the form until the fetch succeeds.
+========================================================= */
 
-    $("bookTitle").value = book.title || "";
-    $("bookAuthor").value = book.author || "";
-    $("bookDepartment").value = "";
-    $("bookSubject").value = book.subject || "";
-    $("bookTopic").value = book.topic || "";
-    $("bookLevel").value = book.learning_level || "Beginner";
-    $("bookDescription").value = book.short_description || "";
-    $("bookCoverUrl").value = book.cover_image || "";
+async function editRemoteBook(book) {
+    if (apiBusy) return;
 
-    $("imagePreview").src = book.cover_image || "";
-    $("imagePreview").hidden = !book.cover_image;
+    const auth = getAuth();
 
-    $("chaptersContainer").innerHTML = "";
-    chapterCounter = 0;
+    if (!auth || !auth.isReady() || !auth.isLoggedIn()) {
+        showNotice("Please login before editing a book.", true);
+        return;
+    }
 
-    addChapter(
-        "Existing server chapters will be preserved",
-        "Chapter content is not changed when editing book details.",
-        true
-    );
+    if (!book || !book.id) {
+        showNotice("Book ID is missing. Cannot load this book.", true);
+        return;
+    }
 
+    apiBusy = true;
+
+    $("saveBtn").disabled = true;
     $("addChapterBtn").disabled = true;
+    $("resetBtn").disabled = true;
 
-    $("formHeading").textContent = "✏️ Edit Book Details";
-    $("editStatus").textContent = "Editing API Book";
-    $("saveBtn").textContent = "Update Book";
+    setApiStatus("Loading complete book details and chapters...");
 
-    $("editorPanel").scrollIntoView({behavior:"smooth"});
+    try {
+        const result = await apiRequest(
+            "api/my/books/" + encodeURIComponent(book.id)
+        );
 
-    showNotice(
-        "You are editing a database book. Existing chapters will remain unchanged. Saving changes sends the book for Admin review again."
-    );
+        if (!result || result.success !== true || !result.book) {
+            throw new Error(
+                result && result.error
+                    ? result.error
+                    : "Server did not return book details."
+            );
+        }
+
+        const fullBook = result.book;
+
+        if (!Array.isArray(fullBook.chapters)) {
+            throw new Error(
+                "The API response does not contain the book chapters. Check the Worker owner-details route."
+            );
+        }
+
+        if (fullBook.chapters.length > 200) {
+            throw new Error("This book contains more than 200 chapters.");
+        }
+
+        /* Only populate the form after successful fetch. */
+        editingRemoteId = String(fullBook.id || book.id);
+
+        $("bookTitle").value = fullBook.title || "";
+        $("bookAuthor").value = fullBook.author || "";
+        $("bookDepartment").value = "";
+        $("bookSubject").value = fullBook.subject || "";
+        $("bookTopic").value = fullBook.topic || "";
+        $("bookLevel").value =
+            fullBook.learning_level || "Beginner";
+        $("bookDescription").value =
+            fullBook.short_description || "";
+        $("bookCoverUrl").value =
+            fullBook.cover_image || "";
+
+        $("imagePreview").removeAttribute("src");
+
+        if (fullBook.cover_image) {
+            $("imagePreview").src = fullBook.cover_image;
+            $("imagePreview").hidden = false;
+        } else {
+            $("imagePreview").hidden = true;
+        }
+
+        $("chaptersContainer").innerHTML = "";
+        chapterCounter = 0;
+
+        fullBook.chapters.forEach(chapter => {
+            const chapterTitle =
+                chapter.chapter_title ??
+                chapter.title ??
+                "";
+
+            const chapterContent =
+                chapter.content ??
+                chapter.chapter_content ??
+                "";
+
+            addChapter(chapterTitle, chapterContent);
+        });
+
+        if (!fullBook.chapters.length) {
+            addChapter();
+        }
+
+        renumberChapters();
+
+        $("addChapterBtn").disabled = false;
+
+        $("formHeading").textContent = "✏️ Edit Book";
+        $("editStatus").textContent = "Editing API Book";
+        $("saveBtn").textContent = "Update Book";
+
+        $("editorPanel").scrollIntoView({behavior:"smooth"});
+
+        showNotice(
+            "Book details and existing chapters loaded successfully. You can edit existing chapters, add new chapters or remove chapters. Saving will send the updated book for Admin review."
+        );
+
+        setApiStatus("Book details and chapters loaded successfully.");
+
+    } catch (error) {
+        setApiStatus(
+            "Could not load book details: " + error.message,
+            true
+        );
+
+        showNotice(
+            "Edit could not be started: " + error.message,
+            true
+        );
+
+    } finally {
+        apiBusy = false;
+
+        $("saveBtn").disabled = false;
+        $("resetBtn").disabled = false;
+        $("addChapterBtn").disabled = false;
+    }
 }
 
-/* Delete API book */
+/* =========================================================
+   DELETE API BOOK
+========================================================= */
+
 async function deleteRemoteBook(book) {
     if (apiBusy) return;
 
@@ -883,6 +1037,7 @@ async function deleteRemoteBook(book) {
         );
 
         showNotice("Book deleted successfully from Book Tree.");
+
         await loadApiBooks();
 
     } catch (error) {
@@ -893,7 +1048,10 @@ async function deleteRemoteBook(book) {
     }
 }
 
-/* Save new book or update existing API book */
+/* =========================================================
+   SAVE NEW BOOK OR UPDATE EXISTING BOOK
+========================================================= */
+
 async function submitBook(event) {
     event.preventDefault();
 
@@ -918,15 +1076,21 @@ async function submitBook(event) {
         return;
     }
 
+    const updating = Boolean(editingRemoteId);
+
     apiBusy = true;
+
     $("saveBtn").disabled = true;
+    $("addChapterBtn").disabled = true;
+    $("resetBtn").disabled = true;
+
     $("saveBtn").textContent =
-        editingRemoteId ? "Updating..." : "Submitting...";
+        updating ? "Updating..." : "Submitting...";
 
     try {
         let result;
 
-        if (editingRemoteId) {
+        if (updating) {
             result = await apiRequest(
                 "api/books/" + encodeURIComponent(editingRemoteId),
                 {
@@ -937,7 +1101,7 @@ async function submitBook(event) {
 
             showNotice(
                 result.message ||
-                "Book updated. It has been sent for Admin review."
+                "Book and chapters updated. The book has been sent for Admin review."
             );
 
         } else {
@@ -968,14 +1132,22 @@ async function submitBook(event) {
 
     } finally {
         apiBusy = false;
+
         $("saveBtn").disabled = false;
+        $("resetBtn").disabled = false;
+        $("addChapterBtn").disabled = false;
+
         $("saveBtn").textContent = editingRemoteId
             ? "Update Book"
             : "Submit for Admin Approval";
     }
 }
 
-/* Legacy local book display — read-only to protect old data. */
+/* =========================================================
+   LEGACY LOCAL BOOK DISPLAY
+   Read-only to protect old browser data.
+========================================================= */
+
 function renderLegacyBooks() {
     const query = $("bookSearch").value.trim().toLowerCase();
     const list = $("booksList");
@@ -1072,7 +1244,10 @@ function renderAll() {
     renderLegacyBooks();
 }
 
-/* Cover preview */
+/* =========================================================
+   COVER IMAGE PREVIEW
+========================================================= */
+
 $("bookCoverUrl").addEventListener("input", () => {
     const value = $("bookCoverUrl").value.trim();
 
@@ -1102,33 +1277,42 @@ $("imagePreview").addEventListener("error", () => {
     $("imagePreview").hidden = true;
 });
 
-/* Events */
+/* =========================================================
+   EVENTS
+========================================================= */
+
 $("bookForm").addEventListener("submit", submitBook);
 
 $("addChapterBtn").addEventListener("click", () => {
+    if (apiBusy) return;
     addChapter();
 });
 
 $("resetBtn").addEventListener("click", () => {
+    if (apiBusy) return;
+
     resetForm();
     showNotice("Form cleared.");
 });
 
 $("bookSearch").addEventListener("input", renderAll);
 
-/* Login/logout event from the auth bridge */
+/* Login/logout event from authentication bridge */
 window.addEventListener("alon:book-tree-auth-change", () => {
     apiBooks = [];
     renderApiBooks();
     loadApiBooks();
 });
 
-/* Firebase observer as an additional refresh signal */
+/* Firebase observer refresh signal */
 window.addEventListener("alon:firebase-auth-change", () => {
     loadApiBooks();
 });
 
-/* Start */
+/* =========================================================
+   START
+========================================================= */
+
 loadLegacyBooks();
 resetForm();
 renderAll();
@@ -1159,8 +1343,10 @@ function startBookTreePage() {
             if (auth.isReady()) {
                 window.clearInterval(waitForAuth);
                 loadApiBooks();
+
             } else if (attempts >= 30) {
                 window.clearInterval(waitForAuth);
+
                 setApiStatus(
                     "Firebase did not become ready. Refresh the page and try again.",
                     true
